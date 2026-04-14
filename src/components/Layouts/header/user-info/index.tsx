@@ -11,6 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { LogOutIcon, SettingsIcon, UserIcon } from "./icons";
+import { getClientRole } from "@/lib/current-role";
 
 export function UserInfo() {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,6 +21,9 @@ export function UserInfo() {
     email: "johnson@nextadmin.com",
     img: "/images/user/user-03.png",
   };
+  const role = getClientRole();
+  const roleLabel =
+    role === "super-admin" ? "Super-admin" : role === "admin" ? "Admin" : "Utilisateur";
 
   return (
     <Dropdown isOpen={isOpen} setIsOpen={setIsOpen}>
@@ -72,6 +76,7 @@ export function UserInfo() {
             </div>
 
             <div className="leading-none text-gray-6">{USER.email}</div>
+            <div className="leading-none text-gray-6">Rôle : {roleLabel}</div>
           </figcaption>
         </figure>
 
@@ -85,7 +90,7 @@ export function UserInfo() {
           >
             <UserIcon />
 
-            <span className="mr-auto text-base font-medium">View profile</span>
+            <span className="mr-auto text-base font-medium">Mon profil</span>
           </Link>
 
           <Link
@@ -95,9 +100,7 @@ export function UserInfo() {
           >
             <SettingsIcon />
 
-            <span className="mr-auto text-base font-medium">
-              Account Settings
-            </span>
+            <span className="mr-auto text-base font-medium">Paramètres</span>
           </Link>
         </div>
 
@@ -110,7 +113,7 @@ export function UserInfo() {
           >
             <LogOutIcon />
 
-            <span className="text-base font-medium">Log out</span>
+            <span className="text-base font-medium">Déconnexion (bientôt)</span>
           </button>
         </div>
       </DropdownContent>

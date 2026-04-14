@@ -1,105 +1,35 @@
 import * as Icons from "../icons";
+import type { UserRole } from "@/lib/current-role";
+import { hasAtLeastRole } from "@/lib/current-role";
+import type { ReactElement } from "react";
 
-export const NAV_DATA = [
-  {
-    label: "MAIN MENU",
-    items: [
-      {
-        title: "Dashboard",
-        icon: Icons.HomeIcon,
-        items: [
-          {
-            title: "eCommerce",
-            url: "/",
-          },
-        ],
-      },
-      {
-        title: "Calendar",
-        url: "/calendar",
-        icon: Icons.Calendar,
-        items: [],
-      },
-      {
-        title: "Profile",
-        url: "/profile",
-        icon: Icons.User,
-        items: [],
-      },
-      {
-        title: "Forms",
-        icon: Icons.Alphabet,
-        items: [
-          {
-            title: "Form Elements",
-            url: "/forms/form-elements",
-          },
-          {
-            title: "Form Layout",
-            url: "/forms/form-layout",
-          },
-        ],
-      },
-      {
-        title: "Tables",
-        url: "/tables",
-        icon: Icons.Table,
-        items: [
-          {
-            title: "Tables",
-            url: "/tables",
-          },
-        ],
-      },
-      {
-        title: "Pages",
-        icon: Icons.Alphabet,
-        items: [
-          {
-            title: "Settings",
-            url: "/pages/settings",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    label: "OTHERS",
-    items: [
-      {
-        title: "Charts",
-        icon: Icons.PieChart,
-        items: [
-          {
-            title: "Basic Chart",
-            url: "/charts/basic-chart",
-          },
-        ],
-      },
-      {
-        title: "UI Elements",
-        icon: Icons.FourCircle,
-        items: [
-          {
-            title: "Alerts",
-            url: "/ui-elements/alerts",
-          },
-          {
-            title: "Buttons",
-            url: "/ui-elements/buttons",
-          },
-        ],
-      },
-      {
-        title: "Authentication",
-        icon: Icons.Authentication,
-        items: [
-          {
-            title: "Sign In",
-            url: "/auth/sign-in",
-          },
-        ],
-      },
-    ],
-  },
-];
+type NavLeaf = { title: string; url: string };
+type NavItem =
+  | { title: string; icon: (props: Icons.PropsType) => ReactElement; url: string; items: []; minRole?: UserRole }
+  | { title: string; icon: (props: Icons.PropsType) => ReactElement; items: NavLeaf[]; minRole?: UserRole };
+
+type NavSection = { label: string; items: NavItem[] };
+
+function canSee(role: UserRole, minRole?: UserRole) {
+  if (!minRole) return true;
+  return hasAtLeastRole(role, minRole);
+}
+
+export function getNavData(role: UserRole): NavSection[] {
+  const sections: NavSection[] = [
+    {
+      label: "MENU",
+      items: [
+        { title: "Années", url: "/annees", icon: Icons.Calendar, items: [] },
+        { title: "Programmes", url: "/programmes", icon: Icons.Table, items: [] },
+        { title: "Inscriptions", url: "/inscriptions", icon: Icons.Alphabet, items: [], minRole: "admin" },
+        { title: "Ressources", url: "/ressources", icon: Icons.FourCircle, items: [], minRole: "super-admin" },
+      ],
+    },
+  ];
+
+  return sections.map((s) => ({
+    ...s,
+    items: s.items.filter((i) => canSee(role, i.minRole)),
+  }));
+}
