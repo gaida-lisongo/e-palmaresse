@@ -38,6 +38,12 @@ export abstract class Model<T> {
     }
   }
 
+  unwrap<TResult>(response: any): TResult {
+    if (response && typeof response === "object" && "data" in response)
+      return response.data as TResult;
+    return response as TResult;
+  }
+
   // Méthodes métier que chaque sous-classe peut utiliser ou surcharger
   async createData(payload: Partial<T>): Promise<T[]> {
     try {

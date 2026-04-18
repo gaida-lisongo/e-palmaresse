@@ -25,13 +25,43 @@ export function UserInfo() {
   };
   const role = getClientRole();
   const roleLabel =
-    role === "super-admin" ? "Super-admin" : role === "admin" ? "Admin" : "Utilisateur";
+    role === "super-admin"
+      ? "Super-admin"
+      : role === "admin"
+        ? "Admin"
+        : "Utilisateur";
 
   const mainMenuItems = [
-    { label: "Années", href: "/annees", Icon: SidebarIcons.Calendar, canSee: true },
-    { label: "Programmes", href: "/programmes", Icon: SidebarIcons.Table, canSee: true },
-    { label: "Inscriptions", href: "/inscriptions", Icon: SidebarIcons.Alphabet, canSee: hasAtLeastRole(role, "admin") },
-    { label: "Ressources", href: "/ressources", Icon: SidebarIcons.FourCircle, canSee: hasAtLeastRole(role, "super-admin") },
+    {
+      label: "Années",
+      href: "/annees",
+      Icon: SidebarIcons.Calendar,
+      canSee: true,
+    },
+    {
+      label: "Programmes",
+      href: "/programmes",
+      Icon: SidebarIcons.Table,
+      canSee: true,
+    },
+    {
+      label: "Cycles",
+      href: "/cycles",
+      Icon: SidebarIcons.Table,
+      canSee: true,
+    },
+    {
+      label: "Inscriptions",
+      href: "/inscriptions",
+      Icon: SidebarIcons.Alphabet,
+      canSee: hasAtLeastRole(role, "admin"),
+    },
+    {
+      label: "Ressources",
+      href: "/ressources",
+      Icon: SidebarIcons.FourCircle,
+      canSee: hasAtLeastRole(role, "super-admin"),
+    },
   ].filter((i) => i.canSee);
 
   return (
@@ -104,7 +134,9 @@ export function UserInfo() {
               className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[9px] hover:bg-gray-2 hover:text-dark dark:hover:bg-dark-3 dark:hover:text-white"
             >
               <item.Icon className="size-5 shrink-0" aria-hidden="true" />
-              <span className="mr-auto text-base font-medium">{item.label}</span>
+              <span className="mr-auto text-base font-medium">
+                {item.label}
+              </span>
             </Link>
           ))}
 

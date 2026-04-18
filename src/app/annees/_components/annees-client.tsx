@@ -19,8 +19,8 @@ export const anneesOptions: AnneeResource["category"][] = [
   "Document",
 ];
 
-export function AnneesClientPage() {
-  const [years, setYears] = useState<AcademicYear[]>([]);
+export function AnneesClientPage({ annees }: { annees: AcademicYear[] }) {
+  const [years, setYears] = useState<AcademicYear[]>(annees);
   const [resources, setResources] = useState<ResourceItem[]>([]);
   const [activeYearId, setActiveYearId] = useState<string | null>(null);
   const [resourceCounts, setResourceCounts] = useState<Record<string, number>>(
@@ -31,14 +31,14 @@ export function AnneesClientPage() {
   const [error, setError] = useState<string | null>(null);
 
   const model = useMemo(() => new AnneeModel(), []);
-  const isMounted = useRef(true);
+  // const isMounted = useRef(true);
 
   console.log("active year Id", activeYearId);
-  useEffect(() => {
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
+  // useEffect(() => {
+  //   return () => {
+  //     isMounted.current = false;
+  //   };
+  // }, []);
 
   const handleSelectYear = useCallback(
     async (category: CategorieItem) => {
@@ -48,7 +48,7 @@ export function AnneesClientPage() {
       setLoadingResources(true);
       try {
         const fetched = await model.getResources(category._id);
-        if (!isMounted.current) return;
+        // if (!isMounted.current) return;
         const normalized: ResourceItem[] = fetched.map((resource) => ({
           ...resource,
           categorieId: resource.academicYearId,
@@ -61,10 +61,10 @@ export function AnneesClientPage() {
           [category._id]: normalized.length,
         }));
       } catch (err) {
-        if (!isMounted.current) return;
+        // if (!isMounted.current) return;
         setError("Impossible de charger les ressources.");
       } finally {
-        if (!isMounted.current) return;
+        // if (!isMounted.current) return;
         setLoadingResources(false);
       }
     },

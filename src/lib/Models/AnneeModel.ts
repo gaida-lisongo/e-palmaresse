@@ -16,12 +16,9 @@ export class AnneeModel extends Model<AcademicYear> {
     }
   }
 
-  private unwrap<TResult>(response: any): TResult {
-    if (response && typeof response === "object" && "data" in response) return response.data as TResult;
-    return response as TResult;
-  }
-
-  async createProduct(payload: Partial<AnneeResource> & Record<string, any>): Promise<AnneeResource> {
+  async createProduct(
+    payload: Partial<AnneeResource> & Record<string, any>,
+  ): Promise<AnneeResource> {
     return this.withProductsEndpoint(async () => {
       const res = await this.request("/", {
         method: "POST",
@@ -38,7 +35,10 @@ export class AnneeModel extends Model<AcademicYear> {
     });
   }
 
-  async updateProduct(id: string, payload: Partial<AnneeResource> & Record<string, any>): Promise<AnneeResource> {
+  async updateProduct(
+    id: string,
+    payload: Partial<AnneeResource> & Record<string, any>,
+  ): Promise<AnneeResource> {
     return this.withProductsEndpoint(async () => {
       const res = await this.request(`/${id}`, {
         method: "PUT",
