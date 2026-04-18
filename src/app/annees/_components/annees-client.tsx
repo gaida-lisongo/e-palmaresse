@@ -102,6 +102,7 @@ export function AnneesClientPage({ annees }: { annees: AcademicYear[] }) {
       cancelled = true;
     };
   }, [handleSelectYear, model]);
+
   useEffect(() => {
     let cancelled = false;
     const init = async () => {

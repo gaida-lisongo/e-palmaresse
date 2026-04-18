@@ -22,6 +22,21 @@ export abstract class Model<T> {
     console.log("Log Endpoint : ", this.endpoint);
   }
 
+  generateSlug(name: string) {
+    if (!name) return "";
+
+    const slug = name
+      .normalize("NFD") // Sépare les accents des lettres (ex: 'é' -> 'e' + '´')
+      .replace(/[\u0300-\u036f]/g, "") // Supprime les accents
+      .toLowerCase()
+      .replace(/\s+/g, "-") // Remplace les espaces par des tirets
+      .replace(/[^a-z0-9\-]/g, "") // Supprime tout ce qui n'est pas alphanumérique ou tiret
+      .replace(/-+/g, "-") // Remplace les tirets multiples par un seul
+      .replace(/^-+|-+$/g, ""); // Supprime les tirets au début et à la fin
+
+    console.log("Slug généré :", slug);
+    return slug;
+  }
   // Méthode utilitaire pour centraliser les appels API ou Server Actions
   protected async request(path: string = "", options?: RequestInit) {
     const url = `${this.endpoint}${path}`;

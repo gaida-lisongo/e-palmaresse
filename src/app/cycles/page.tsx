@@ -8,7 +8,6 @@ export const metadata: Metadata = {
 
 export default async function AnneesPage() {
   const model = new CycleModel();
-
   const systemes = await model.readData();
   return <CyclesClientPage systemes={systemes} />;
 }

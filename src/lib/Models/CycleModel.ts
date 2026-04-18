@@ -59,7 +59,7 @@ export class CycleModel extends Model<Systeme> {
     return this.withCycleEndpoint(async () => {
       try {
         // Products endpoint expects year filter as query param.
-        const res = await this.request(`?annee=${yearId}`);
+        const res = await this.request(`?systeme=${yearId}`);
         return this.unwrap<Cycle[]>(res) ?? [];
       } catch (error) {
         console.error("Erreur lors de la récupération des ressources");
