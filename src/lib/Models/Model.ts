@@ -1,0 +1,93 @@
+// types/Model.ts
+
+export abstract class Model<T> {
+  protected items: T[] = [];
+  protected endpoint: string;
+
+  constructor(endpoint: string) {
+    this.endpoint = endpoint;
+  }
+
+  // Méthode utilitaire pour centraliser les appels API ou Server Actions
+  protected async request(path: string = "", options?: RequestInit) {
+    const url = `${this.endpoint}${path}`;
+    try {
+      const response = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      console.error(`Erreur sur ${url}:`, error);
+      throw error;
+    }
+  }
+
+  // Méthodes métier que chaque sous-classe peut utiliser ou surcharger
+  async createData(payload: Partial<T>): Promise<T[]> {
+    try {
+      // Logique API réelle ou Server Action ici
+      const newItem = await this.request("/", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      this.items = [...this.items, newItem];
+      return this.items;
+    } catch (error) {
+      throw new Error("Erreur de création");
+    }
+  }
+
+  async readData(): Promise<T[]> {
+    try {
+      const data = await this.request("/");
+      this.items = data;
+      return this.items;
+    } catch (error) {
+      throw new Error("Erreur de récupération");
+    }
+  }
+
+  async readByCritere(critere: keyof T, value: any): Promise<T[]> {
+    try {
+      // Exemple : /api/agents?role=admin
+      const data = await this.request(`?${String(critere)}=${value}`);
+      return data;
+    } catch (error) {
+      throw new Error("Erreur de filtrage");
+    }
+  }
+
+  async updateData(id: string, payload: Partial<T>): Promise<T[]> {
+    try {
+      const updatedItem = await this.request(`/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+
+      this.items = this.items.map((item: any) =>
+        item._id === id ? updatedItem : item,
+      );
+      return this.items;
+    } catch (error) {
+      throw new Error("Erreur de mise à jour");
+    }
+  }
+
+  async deleteData(id: string): Promise<T[]> {
+    try {
+      await this.request(`/${id}`, { method: "DELETE" });
+      this.items = this.items.filter((item: any) => item._id !== id);
+      return this.items;
+    } catch (error) {
+      throw new Error("Erreur de suppression");
+    }
+  }
+
+  // Getter pour accéder aux items stockés
+  getItems() {
+    return this.items;
+  }
+}
