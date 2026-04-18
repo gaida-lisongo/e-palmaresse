@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ComponentType } from "react";
 import Banner from "./Banner";
 import DataTable from "./DataTable";
-import { ViewMode, PageData, CardProps } from "./types";
-import { ComponentType } from "react";
+import { ViewMode, PageData, CardProps, CategorieItem } from "./types";
 
 export default function LayoutPage({
+  FormCategory,
   CardItem,
   CardDetail,
   CardCreate,
   pageData,
 }: {
+  FormCategory: ComponentType<CardProps>;
   CardItem: ComponentType<{ data: any }>;
   CardDetail: ComponentType<CardProps>;
   CardCreate: ComponentType<CardProps>;
@@ -19,7 +21,23 @@ export default function LayoutPage({
 }) {
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedItem, setSelectedItem] = useState<any>(null);
-  const [activeCat, setActiveCat] = useState(pageData.categories.items[0]);
+  const [activeCat, setActiveCat] = useState<CategorieItem | undefined>(
+    pageData.categories.items[0],
+  );
+
+  useEffect(() => {
+    if (!pageData.categories.items.length) return;
+    if (!activeCat) {
+      setActiveCat(pageData.categories.items[0]);
+      return;
+    }
+    const stillExists = pageData.categories.items.some(
+      (category) => category._id === activeCat._id,
+    );
+    if (!stillExists) {
+      setActiveCat(pageData.categories.items[0]);
+    }
+  }, [pageData.categories.items, activeCat]);
 
   // Filtrer les données selon la catégorie active
   const displayData = pageData.data.filter((d: any) => {
@@ -27,6 +45,11 @@ export default function LayoutPage({
     if (activeCat._id === "all") return true;
     return d.categorieId === activeCat._id;
   });
+
+  const handleSelectCategory = (category: CategorieItem) => {
+    setActiveCat(category);
+    pageData.categories.onSelect?.(category);
+  };
 
   const handleSelectDetail = (item: any) => {
     setSelectedItem(item);
@@ -60,13 +83,13 @@ export default function LayoutPage({
         return (
           <>
             <Banner
+              FormBanner={FormCategory}
               title={pageData.designation}
               categories={pageData.categories.items}
-              selectedId={activeCat?._id}
-              onSelect={setActiveCat}
+              selectedId={activeCat?._id.toString() ?? ""}
+              onSelect={handleSelectCategory}
               onAdd={pageData.categories.add}
               onDelete={pageData.categories.delete}
-              onOpenCreate={() => setViewMode("create")}
             />
             <DataTable
               Card={CardItem}

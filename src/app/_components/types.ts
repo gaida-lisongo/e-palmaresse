@@ -12,8 +12,9 @@ export interface PageData {
   onUpdate: (payload: any) => void;
   onDelete: (payload: any) => void;
   categories: {
-    add: (designation: string) => void;
+    add: (payload: any) => void;
     delete: (_id: string) => void;
+    onSelect?: (category: CategorieItem) => void;
     items: CategorieItem[];
   };
   data: any[];
@@ -27,4 +28,4 @@ export interface CardProps {
   onBack?: () => void;
 }
 
-export type ViewMode = "list" | "create" | "detail";
+export type ViewMode = "list" | "create" | "detail" | "add";

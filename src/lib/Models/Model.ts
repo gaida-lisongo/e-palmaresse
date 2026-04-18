@@ -2,10 +2,15 @@
 
 export abstract class Model<T> {
   protected items: T[] = [];
-  protected endpoint: string;
+  protected endpoint: string = "";
 
   constructor(endpoint: string) {
-    this.endpoint = endpoint;
+    this.getBaseUrl(endpoint);
+  }
+
+  getBaseUrl(url: string) {
+    this.endpoint = `${process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1"}${url}`;
+    console.log("Log Endpoint : ", this.endpoint);
   }
 
   // Méthode utilitaire pour centraliser les appels API ou Server Actions
@@ -28,11 +33,10 @@ export abstract class Model<T> {
   async createData(payload: Partial<T>): Promise<T[]> {
     try {
       // Logique API réelle ou Server Action ici
-      const newItem = await this.request("/", {
+      const { data: newItem } = await this.request("/", {
         method: "POST",
         body: JSON.stringify(payload),
       });
-
       this.items = [...this.items, newItem];
       return this.items;
     } catch (error) {
@@ -42,7 +46,7 @@ export abstract class Model<T> {
 
   async readData(): Promise<T[]> {
     try {
-      const data = await this.request("/");
+      const { data } = await this.request("/");
       this.items = data;
       return this.items;
     } catch (error) {

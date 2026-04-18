@@ -1,13 +1,25 @@
-export type AcademicYear = {
+import { ComponentType } from "react";
+import { CardProps } from "@/app/_components/types"; // Ton interface de base pour les cartes
+
+export interface AcademicYear {
   _id: string;
-  slug: string;
+  slug: string; // ex: "2023-2024"
   date_debut: Date;
   date_fin: Date;
-  createdAt: Date;
-  updatedAt: Date;
-};
+  isActive?: boolean;
+}
 
-export type CreateAcademicYearInput = Omit<
-  AcademicYear,
-  "_id" | "createdAt" | "updatedAt" | "slug"
->;
+// Représente une ressource liée à une année (ex: un frais d'inscription)
+export interface AnneeResource {
+  _id: string;
+  designation: string;
+  amount: number;
+  academicYearId: string;
+  category: "Frais" | "Session" | "Document";
+}
+
+export interface AnneePageComponents {
+  CardItem: ComponentType<{ data: AnneeResource }>;
+  CardDetail: ComponentType<CardProps>;
+  CardCreate: ComponentType<CardProps>;
+}
