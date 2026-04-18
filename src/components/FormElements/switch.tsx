@@ -7,6 +7,11 @@ type PropsType = {
   background?: "dark" | "light";
   backgroundSize?: "sm" | "default";
   name?: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  disabled?: boolean;
+  id?: string;
+  onChange?: React.ChangeEventHandler<HTMLInputElement>;
 };
 
 export function Switch({
@@ -14,16 +19,34 @@ export function Switch({
   withIcon,
   backgroundSize,
   name,
+  checked,
+  defaultChecked,
+  disabled,
+  id: providedId,
+  onChange,
 }: PropsType) {
-  const id = useId();
+  const fallbackId = useId();
+  const id = providedId ?? fallbackId;
 
   return (
     <label
       htmlFor={id}
-      className="flex max-w-fit cursor-pointer select-none items-center"
+      className={cn(
+        "flex max-w-fit cursor-pointer select-none items-center",
+        disabled && "cursor-not-allowed opacity-70",
+      )}
     >
       <div className="relative">
-        <input type="checkbox" name={name} id={id} className="peer sr-only" />
+        <input
+          type="checkbox"
+          name={name}
+          id={id}
+          className="peer sr-only"
+          checked={checked}
+          defaultChecked={defaultChecked}
+          disabled={disabled}
+          onChange={onChange}
+        />
         <div
           className={cn("h-8 w-14 rounded-full bg-gray-3 dark:bg-[#5A616B]", {
             "h-5": backgroundSize === "sm",

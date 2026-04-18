@@ -33,6 +33,7 @@ export function AnneesClientPage() {
   const model = useMemo(() => new AnneeModel(), []);
   const isMounted = useRef(true);
 
+  console.log("active year Id", activeYearId);
   useEffect(() => {
     return () => {
       isMounted.current = false;
@@ -41,6 +42,7 @@ export function AnneesClientPage() {
 
   const handleSelectYear = useCallback(
     async (category: CategorieItem) => {
+      console.log("Catagory Id : ", category);
       if (!category?._id) return;
       setError(null);
       setLoadingResources(true);
@@ -52,6 +54,7 @@ export function AnneesClientPage() {
           categorieId: resource.academicYearId,
         }));
         setResources(normalized);
+        console.log("Current Id : ", category);
         setActiveYearId(category._id);
         setResourceCounts((prev) => ({
           ...prev,
@@ -76,9 +79,10 @@ export function AnneesClientPage() {
         if (cancelled) return;
         setYears(data);
         if (data.length) {
+          const current = data.find((year) => year.isActive) ?? data[0];
           await handleSelectYear({
-            _id: data[0]._id,
-            designation: data[0].slug,
+            _id: current._id,
+            designation: current.slug,
             total: 0,
           });
         } else {
@@ -98,66 +102,118 @@ export function AnneesClientPage() {
       cancelled = true;
     };
   }, [handleSelectYear, model]);
+  useEffect(() => {
+    let cancelled = false;
+    const init = async () => {
+      try {
+        const data = await model.readData();
+        if (cancelled) return;
+        setYears(data);
+
+        if (data.length > 0) {
+          // On cherche l'année active ou la première
+          const current = data.find((year) => year.isActive) ?? data[0];
+
+          // FORCE la sélection pour remplir activeYearId dès le départ
+          setActiveYearId(current._id);
+
+          await handleSelectYear({
+            _id: current._id,
+            designation: current.slug,
+            total: 0,
+          });
+        }
+      } catch (err) {
+        setError("Erreur initialisation");
+      }
+    };
+    init();
+    return () => {
+      cancelled = true;
+    };
+  }, [model, handleSelectYear]);
 
   const handleCreate = useCallback(
     (payload: any) => {
+      // 1. Vérification immédiate de l'ID actif
       if (!activeYearId) {
-        setError("Sélectionnez une année avant d'ajouter une ressource.");
+        console.error("Erreur: Aucune année sélectionnée");
+        setError(
+          "Veuillez sélectionner une année académique avant de créer un produit.",
+        );
         return;
       }
-      const newResource: ResourceItem = {
-        _id: crypto.randomUUID
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random()}`,
-        designation: payload.designation || "Nouvelle ressource",
-        amount: Number(payload.amount ?? 0),
-        academicYearId: activeYearId,
-        categorieId: activeYearId,
-        category: payload.category || "Frais",
+
+      // 2. Construction du produit avec l'ID de l'année en cours
+      const newResource = {
+        designation: payload.designation,
+        amount: Number(payload.amount),
+        description: payload.description,
+        anneeId: activeYearId, // On injecte l'ID ici
+        isActive: true,
       };
+
+      console.log("Envoi du nouveau produit pour l'année :", activeYearId);
 
       model
         .createProduct(newResource)
-        .catch((err) => console.error)
-        .then((ressource) => {
-          setResources((prev) => [...prev, newResource]);
+        .then((ressource: any) => {
+          const normalized: ResourceItem = {
+            ...ressource,
+            // Ensure the list filter can match the active year immediately.
+            categorieId:
+              ressource?.categorieId ??
+              ressource?.academicYearId ??
+              ressource?.annee ??
+              activeYearId,
+          };
+          setResources((prev) => [...prev, normalized]);
+
+          // Mise à jour du compteur dans la Banner
           setResourceCounts((prev) => ({
             ...prev,
             [activeYearId]: (prev[activeYearId] ?? 0) + 1,
           }));
+        })
+        .catch((err) => {
+          console.error("Erreur création produit:", err);
+          setError("Erreur lors de l'enregistrement du produit.");
         });
     },
-    [activeYearId],
+    [activeYearId, model], // Important : la fonction se recalcule quand l'année change
   );
 
-  const handleUpdate = useCallback((payload: any) => {
-    if (!payload?._id) return;
-    model
-      .updateProduct(payload.id, payload)
-      .catch((error) => console.error)
-      .then((data) => {
-        console.log("Response : ", data);
-        setResources((prev) =>
-          prev.map((resource) =>
-            resource._id === payload._id
-              ? {
-                  ...resource,
-                  ...payload,
-                  categorieId: resource.categorieId || resource.academicYearId,
-                }
-              : resource,
-          ),
-        );
-      });
-  }, []);
+  const handleUpdate = useCallback(
+    (payload: any) => {
+      if (!payload?._id) return;
+      model
+        .updateProduct(payload._id, payload)
+        .then((updated) => {
+          console.log("Response : ", updated);
+          setResources((prev) =>
+            prev.map((resource) =>
+              resource._id === payload._id
+                ? {
+                    ...resource,
+                    ...updated,
+                    categorieId:
+                      resource.categorieId || resource.academicYearId,
+                  }
+                : resource,
+            ),
+          );
+        })
+        .catch((error) => console.error);
+    },
+    [model],
+  );
 
   const handleDelete = useCallback(
     (payload: any) => {
       if (!payload?._id) return;
 
       model
-        .deleteProduct(payload.id)
-        .catch((err) => console.error)
+        .deleteProduct(payload._id)
         .then(() => {
           setResources((prev) =>
             prev.filter((resource) => resource._id !== payload._id),
@@ -168,7 +224,8 @@ export function AnneesClientPage() {
             ...prev,
             [key]: Math.max((prev[key] ?? 1) - 1, 0),
           }));
-        });
+        })
+        .catch((err) => console.error);
     },
     [activeYearId],
   );
@@ -176,22 +233,27 @@ export function AnneesClientPage() {
   const handleAddCategory = useCallback((payload: Partial<AcademicYear>) => {
     model
       .createData(payload)
-      .catch((err) => console.error)
       .then((data) => {
         console.log("New année was created : ", data);
         setYears(data as AcademicYear[]);
-      });
+      })
+      .catch((err) => console.error);
   }, []);
 
   const handleDeleteCategory = useCallback((_id: string) => {
     model
       .deleteData(_id)
-      .catch((err) => console.error)
       .then(() => {
-        console.log("Items was delected");
+        // On ne filtre que si la suppression côté serveur a réussi
+        setYears((prevYears) => prevYears.filter((year) => year._id !== _id));
+        console.log("Item was deleted successfully");
+      })
+      .catch((err) => {
+        // Le catch à la fin pour attraper les erreurs du model OU du then
+        console.error("Erreur lors de la suppression:", err);
+        // Optionnel : Ajouter une notification d'erreur ici pour l'utilisateur
       });
-  }, []);
-
+  }, []); // Ajoute setYears ou model ici si ton linter le demande, mais généralement c'est stable
   const categories = useMemo(
     () =>
       years.map((year) => ({
@@ -207,6 +269,7 @@ export function AnneesClientPage() {
   const pageData = useMemo<PageData>(
     () => ({
       designation: "Années académiques",
+      activeCategoryId: activeYearId,
       onCreate: handleCreate,
       onUpdate: handleUpdate,
       onDelete: handleDelete,
@@ -239,19 +302,7 @@ export function AnneesClientPage() {
   }
 
   return (
-    <div className="space-y-6">
-      {error ? (
-        <div className="border-danger/60 bg-danger/10 text-danger rounded-2xl border px-4 py-3 text-sm font-semibold">
-          {error}
-        </div>
-      ) : null}
-
-      {loadingResources ? (
-        <div className="rounded-2xl border border-primary/50 bg-primary/10 px-4 py-3 text-sm font-semibold text-primary">
-          Mise à jour des ressources…
-        </div>
-      ) : null}
-
+    <>
       <LayoutPage
         FormCategory={FormAnnee}
         CardItem={ResourceCardItem}
@@ -259,6 +310,6 @@ export function AnneesClientPage() {
         CardCreate={ResourceCardCreate}
         pageData={pageData}
       />
-    </div>
+    </>
   );
 }

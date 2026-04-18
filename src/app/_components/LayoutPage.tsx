@@ -14,7 +14,7 @@ export default function LayoutPage({
   pageData,
 }: {
   FormCategory: ComponentType<CardProps>;
-  CardItem: ComponentType<{ data: any }>;
+  CardItem: ComponentType<any>;
   CardDetail: ComponentType<CardProps>;
   CardCreate: ComponentType<CardProps>;
   pageData: PageData;
@@ -39,11 +39,14 @@ export default function LayoutPage({
     }
   }, [pageData.categories.items, activeCat]);
 
-  // Filtrer les données selon la catégorie active
-  const displayData = pageData.data.filter((d: any) => {
+  // Filtrer les données selon la catégorie active (robuste: ignore undefined/null items)
+  const displayData = (pageData.data ?? []).filter((item: any) => {
+    if (!item || typeof item !== "object") return false;
     if (!activeCat) return true;
     if (activeCat._id === "all") return true;
-    return d.categorieId === activeCat._id;
+    const categorieId =
+      item.categorieId ?? item.academicYearId ?? item.annee ?? item.yearId;
+    return categorieId === activeCat._id;
   });
 
   const handleSelectCategory = (category: CategorieItem) => {
@@ -52,6 +55,7 @@ export default function LayoutPage({
   };
 
   const handleSelectDetail = (item: any) => {
+    if (!item) return;
     setSelectedItem(item);
     setViewMode("detail");
   };
@@ -94,7 +98,12 @@ export default function LayoutPage({
             <DataTable
               Card={CardItem}
               items={displayData}
-              onSelectItem={handleSelectDetail}
+              onOpenCreate={() => setViewMode("create")} // Lien avec ton switch de mode
+              onUpdateItem={pageData.onUpdate}
+              onSelectItem={(item) => {
+                setSelectedItem(item);
+                setViewMode("detail");
+              }}
             />
           </>
         );

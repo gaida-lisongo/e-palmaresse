@@ -9,7 +9,16 @@ export abstract class Model<T> {
   }
 
   getBaseUrl(url: string) {
-    this.endpoint = `${process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1"}${url}`;
+    const base = process.env.NEXT_PUBLIC_API_BASE_URL;
+    // If a full base URL is provided (e.g. http://localhost:5000), append the path.
+    // Otherwise, keep using relative API routes and avoid duplicating /api/v1.
+    if (base) {
+      this.endpoint = `${base.replace(/\/$/, "")}${url}`;
+    } else if (url.startsWith("/api/")) {
+      this.endpoint = url;
+    } else {
+      this.endpoint = `/api/v1${url}`;
+    }
     console.log("Log Endpoint : ", this.endpoint);
   }
 
