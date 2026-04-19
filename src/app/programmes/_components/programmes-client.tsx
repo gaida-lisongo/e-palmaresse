@@ -1,143 +1,266 @@
 "use client";
 
 import LayoutPage from "@/app/_components/LayoutPage";
-import type { CardProps, PageData } from "@/app/_components/types";
+import { CategorieItem, PageData } from "@/app/_components/types";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-type Programme = {
-  id: string;
-  slug: string;
-  niveau: string;
-  credits: number;
-  categorieId: string;
-};
+import FormFiliere from "./FormFiliere";
+import ProgrammeCardItem from "./ProgrammeCardItem";
+import ProgrammeCardDetail from "./ProgrammeCardDetail";
+import ProgrammeCardCreate from "./ProgrammeCardCreate";
 
-const MOCK_PROGRAMMES: Programme[] = [
-  { id: "p1", slug: "l1-info-s1", niveau: "L1", credits: 30, categorieId: "L1" },
-  { id: "p2", slug: "l1-info-s2", niveau: "L1", credits: 30, categorieId: "L1" },
-  { id: "p3", slug: "m1-info-s1", niveau: "M1", credits: 30, categorieId: "M1" },
-];
+import { ProgrammeModel } from "@/lib/Models/ProgrammeModel";
+import { Filiere } from "@/types/programme";
 
-const levels = [
-  { _id: "all", designation: "Tous les niveaux" },
-  { _id: "L1", designation: "L1" },
-  { _id: "M1", designation: "M1" },
-];
+export default function ProgrammesClientPage({
+  filieres,
+}: {
+  filieres: Filiere[];
+}) {
+  const model = useMemo(() => new ProgrammeModel(), []);
 
-const categories = levels.map((level) => ({
-  _id: level._id,
-  designation: level.designation,
-  total:
-    level._id === "all"
-      ? MOCK_PROGRAMMES.length
-      : MOCK_PROGRAMMES.filter((programme) => programme.categorieId === level._id).length,
-}));
-
-const pageData: PageData = {
-  designation: "Programmes",
-  onCreate: (payload) => console.log("Créer programme", payload),
-  onUpdate: (payload) => console.log("Mettre à jour programme", payload),
-  onDelete: (payload) => console.log("Supprimer programme", payload),
-  categories: {
-    add: (name) => console.log("Ajouter niveau", name),
-    delete: (_id) => console.log("Supprimer niveau", _id),
-    items: categories,
-  },
-  data: MOCK_PROGRAMMES,
-};
-
-function ProgrammeCard({ data }: { data: Programme }) {
-  return (
-    <article className="rounded-2xl border border-stroke bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">{data.niveau}</p>
-      <h3 className="text-lg font-semibold text-dark">{data.slug}</h3>
-      <p className="text-sm text-dark-5">{data.credits} crédits</p>
-    </article>
+  /** =========================
+   * STATE
+   ========================== */
+  const [categories, setCategories] = useState<CategorieItem[]>(
+    filieres.map((f) => ({
+      _id: f._id,
+      designation: f.designation,
+      total: 0,
+    })),
   );
-}
 
-function ProgrammeCardDetail({ data, onBack, onUpdate, onDelete }: CardProps) {
-  if (!data) return null;
-  return (
-    <section className="space-y-4 rounded-2xl border border-stroke bg-white p-6 shadow-sm">
-      <div>
-        <h2 className="text-xl font-semibold text-dark">{data.slug}</h2>
-        <p className="text-sm text-dark-4">Niveau {data.niveau}</p>
-      </div>
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">Crédits</dt>
-          <dd className="text-sm font-semibold text-dark">{data.credits}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">Programme</dt>
-          <dd className="text-sm font-semibold text-dark">{data.slug}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">Niveau</dt>
-          <dd className="text-sm font-semibold text-dark">{data.niveau}</dd>
-        </div>
-      </dl>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => onUpdate?.(data)}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
-        >
-          Mettre à jour
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete?.(data)}
-          className="rounded-lg border border-danger px-4 py-2 text-sm font-semibold text-danger"
-        >
-          Supprimer
-        </button>
-        <button
-          type="button"
-          onClick={onBack}
-          className="rounded-lg border border-stroke px-4 py-2 text-sm font-semibold text-dark"
-        >
-          Retour
-        </button>
-      </div>
-    </section>
+  const [activeCategorieId, setActiveCategorieId] = useState<string | null>(
+    filieres[0]?._id ?? null,
   );
-}
 
-function ProgrammeCardCreate({ onSave, onBack }: CardProps) {
-  return (
-    <section className="space-y-4 rounded-2xl border border-stroke bg-white p-6 shadow-sm">
-      <div>
-        <h2 className="text-xl font-semibold text-dark">Créer un programme</h2>
-        <p className="text-sm text-dark-4">Formulaire à compléter une fois les API prêtes.</p>
-      </div>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => onSave?.({})}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white"
-        >
-          Enregistrer
-        </button>
-        <button
-          type="button"
-          onClick={onBack}
-          className="rounded-lg border border-stroke px-4 py-2 text-sm font-semibold text-dark"
-        >
-          Annuler
-        </button>
-      </div>
-    </section>
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  /** =========================
+   * LOAD PROGRAMMES
+   ========================== */
+  const handleSelectCategorie = useCallback(
+    async (cat: CategorieItem) => {
+      if (!cat?._id) return;
+
+      setActiveCategorieId(cat._id);
+      setLoading(true);
+      setError(null);
+
+      try {
+        const res = await model.getProgrammes(cat._id);
+
+        setData(res);
+
+        // update total
+        setCategories((prev) =>
+          prev.map((c) =>
+            c._id === cat._id ? { ...c, total: res.length } : c,
+          ),
+        );
+      } catch (err) {
+        setError("Erreur chargement programmes");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [model],
   );
-}
 
-export function ProgrammesClientPage() {
+  /** =========================
+   * INIT
+   ========================== */
+  useEffect(() => {
+    if (filieres.length) {
+      handleSelectCategorie({
+        _id: filieres[0]._id,
+        designation: filieres[0].designation,
+        total: 0,
+      });
+    }
+  }, [filieres, handleSelectCategorie]);
+
+  /** =========================
+   * CREATE FILIERE
+   ========================== */
+  const handleCreateCat = useCallback(
+    async (formData: any) => {
+      try {
+        const slug = model.generateSlug(formData.designation);
+
+        const res = await model.createData({
+          ...formData,
+          slug,
+        });
+
+        const newCat = {
+          _id: res[0]._id,
+          designation: res[0].designation,
+          total: 0,
+        };
+
+        setCategories((prev) => [...prev, newCat]);
+      } catch (err) {
+        console.error(err);
+      }
+    },
+    [model],
+  );
+
+  /** =========================
+   * DELETE FILIERE
+   ========================== */
+  const handleDeleteCat = useCallback(
+    async (_id: string) => {
+      try {
+        await model.deleteData(_id);
+        setCategories((prev) => prev.filter((c) => c._id !== _id));
+      } catch (err) {
+        console.error(err);
+      }
+    },
+    [model],
+  );
+
+  /** =========================
+   * CREATE PROGRAMME
+   ========================== */
+  const handleCreate = useCallback(
+    async (payload: any) => {
+      if (!activeCategorieId) return;
+
+      try {
+        const slug = model.generateSlug(payload.niveau);
+
+        const res = await model.createProgramme({
+          ...payload,
+          slug,
+          filiere: activeCategorieId,
+        });
+
+        setData((prev) => [...prev, res]);
+
+        // update total
+        setCategories((prev) =>
+          prev.map((c) =>
+            c._id === activeCategorieId
+              ? { ...c, total: (c.total ?? 0) + 1 }
+              : c,
+          ),
+        );
+      } catch (err) {
+        console.error(err);
+      }
+    },
+    [activeCategorieId, model],
+  );
+
+  /** =========================
+   * DELETE PROGRAMME
+   ========================== */
+  const handleDelete = useCallback(
+    async (item: any) => {
+      try {
+        await model.deleteProgramme(item._id);
+
+        setData((prev) => prev.filter((d) => d._id !== item._id));
+
+        setCategories((prev) =>
+          prev.map((c) =>
+            c._id === activeCategorieId
+              ? { ...c, total: Math.max((c.total ?? 1) - 1, 0) }
+              : c,
+          ),
+        );
+      } catch (err) {
+        console.error(err);
+      }
+    },
+    [activeCategorieId, model],
+  );
+
+  /** =========================
+   * UPDATE PROGRAMME
+   ========================== */
+  const handleUpdate = useCallback(
+    async (payload: any) => {
+      try {
+        const updated = await model.updateProgramme(payload._id, payload);
+
+        setData((prev) =>
+          prev.map((item) =>
+            item._id === updated._id
+              ? {
+                  ...item,
+                  ...updated,
+                }
+              : item,
+          ),
+        );
+      } catch (err: any) {
+        setError(`Erreur update programme: ${err?.message}`);
+      }
+    },
+    [model],
+  );
+
+  /** =========================
+   * PAGEDATA
+   ========================== */
+  const pageData = useMemo<PageData>(
+    () => ({
+      designation: "Programmes académiques",
+      activeCategoryId: activeCategorieId,
+
+      onCreate: handleCreate,
+      onUpdate: handleUpdate,
+      onDelete: handleDelete,
+
+      categories: {
+        add: handleCreateCat,
+        delete: handleDeleteCat,
+        onSelect: handleSelectCategorie,
+        items: categories,
+      },
+
+      data,
+
+      filterFn: (item: any, activeCat: CategorieItem) => {
+        if (!activeCat) return true;
+
+        return (item.filiere?._id ?? item.filiere) === activeCat._id;
+      },
+    }),
+    [
+      activeCategorieId,
+      categories,
+      data,
+      handleCreate,
+      handleDelete,
+      handleUpdate,
+      handleCreateCat,
+      handleDeleteCat,
+      handleSelectCategorie,
+    ],
+  );
+
+  /** =========================
+   * RENDER
+   ========================== */
   return (
-    <LayoutPage
-      CardItem={ProgrammeCard}
-      CardDetail={ProgrammeCardDetail}
-      CardCreate={ProgrammeCardCreate}
-      pageData={pageData}
-    />
+    <>
+      {loading && <p className="p-4">Chargement...</p>}
+      {error && <p className="p-4 text-red-500">{error}</p>}
+
+      <LayoutPage
+        FormCategory={FormFiliere}
+        CardItem={ProgrammeCardItem}
+        CardDetail={ProgrammeCardDetail}
+        CardCreate={ProgrammeCardCreate}
+        pageData={pageData}
+      />
+    </>
   );
 }

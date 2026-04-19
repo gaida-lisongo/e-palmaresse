@@ -67,4 +67,17 @@ export class CycleModel extends Model<Systeme> {
       }
     });
   }
+
+  async fetchCycles(): Promise<Cycle[]> {
+    return this.withCycleEndpoint(async () => {
+      try {
+        // Products endpoint expects year filter as query param.
+        const res = await this.request();
+        return this.unwrap<Cycle[]>(res) ?? [];
+      } catch (error) {
+        console.error("Erreur lors de la récupération des ressources");
+        return [];
+      }
+    });
+  }
 }

@@ -11,7 +11,10 @@ import ResourceCardDetail from "./RessourceCardDetail";
 import ResourceCardCreate from "./RessourceCardCreate";
 import FormAnnee from "./FormAnnee";
 
-export type ResourceItem = AnneeResource & { categorieId: string };
+export type ResourceItem = AnneeResource & {
+  categorieId: string;
+  isActive?: boolean;
+};
 
 export const anneesOptions: AnneeResource["category"][] = [
   "Frais",
