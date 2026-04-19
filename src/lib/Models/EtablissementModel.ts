@@ -1,30 +1,51 @@
 import { Model } from "./Model";
-import { Etablissement, Province } from "@/types";
+import { Etablissement } from "@/types/etablissement";
 
-export class EtablissementModel extends Model<Etablissement> {
+export class EtablissementModel extends Model<any> {
   constructor() {
-    super("/api/etablissements");
+    super("/api/v1/provinces");
   }
 
-  // Spécificité : Lire les établissements par province (méthode métier)
-  async readByProvince(provinceId: string): Promise<Etablissement[]> {
+  private async withEtablissementEndpoint<TResult>(fn: () => Promise<TResult>) {
+    const previous = this.endpoint;
+    this.getBaseUrl("/api/v1/etablissements");
     try {
-      return await this.request(`/province/${provinceId}`);
-    } catch (error) {
-      throw new Error(
-        "Impossible de charger les établissements de cette province",
-      );
+      return await fn();
+    } finally {
+      this.endpoint = previous;
     }
   }
 
-  // Soft delete spécifique présent dans ton contrôleur
-  async softDelete(id: string): Promise<void> {
-    await this.request(`/soft-delete/${id}`, { method: "PATCH" });
+  async createEtablissement(payload: Partial<Etablissement>) {
+    return this.withEtablissementEndpoint(async () => {
+      const res = await this.request("/", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      return this.unwrap<Etablissement>(res);
+    });
   }
-}
 
-export class ProvinceModel extends Model<Province> {
-  constructor() {
-    super("/api/provinces");
+  async updateEtablissement(id: string, payload: Partial<Etablissement>) {
+    return this.withEtablissementEndpoint(async () => {
+      const res = await this.request(`/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      return this.unwrap<Etablissement>(res);
+    });
+  }
+
+  async deleteEtablissement(id: string) {
+    return this.withEtablissementEndpoint(async () => {
+      await this.request(`/${id}`, { method: "DELETE" });
+    });
+  }
+
+  async getEtablissements(provinceId: string) {
+    return this.withEtablissementEndpoint(async () => {
+      const res = await this.request(`?province=${provinceId}`);
+      return this.unwrap<Etablissement[]>(res) ?? [];
+    });
   }
 }

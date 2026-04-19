@@ -1,6 +1,6 @@
 "use client";
 
-import { ComponentType, useState, useRef } from "react";
+import { ComponentType, useState, useRef, useEffect } from "react";
 import { CardProps, CategorieItem } from "./types";
 import { Button } from "@/components/ui-elements/button";
 
@@ -38,6 +38,18 @@ export default function Banner({
       setConfirmDeleteId(null);
     }
   };
+
+  useEffect(() => {
+    if (!scrollRef.current) return;
+
+    const active = scrollRef.current.querySelector("[data-active='true']");
+    if (active) {
+      (active as HTMLElement).scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+      });
+    }
+  }, [selectedId]);
 
   if (isAddingCategory) {
     return (
@@ -101,14 +113,35 @@ export default function Banner({
 
       {/* --- NAVIGATION AVEC BADGE SUPPRIMER --- */}
       <div className="relative border-t border-stroke dark:border-dark-3">
+        {/* LEFT BUTTON */}
+        <button
+          onClick={() => {
+            scrollRef.current?.scrollBy({ left: -200, behavior: "smooth" });
+          }}
+          className="absolute left-2 top-1/2 z-30 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-2 dark:bg-dark-2"
+        >
+          ←
+        </button>
+
+        {/* RIGHT BUTTON */}
+        <button
+          onClick={() => {
+            scrollRef.current?.scrollBy({ left: 200, behavior: "smooth" });
+          }}
+          className="absolute right-2 top-1/2 z-30 -translate-y-1/2 rounded-full bg-white p-2 shadow hover:bg-gray-2 dark:bg-dark-2"
+        >
+          →
+        </button>
+
+        {/* SCROLL AREA */}
         <div
           ref={scrollRef}
-          className="no-scrollbar flex gap-4 overflow-x-auto scroll-smooth px-7.5 py-2"
+          className="no-scrollbar flex gap-4 overflow-x-auto scroll-smooth px-12 py-2"
         >
-          {categories.map((cat) => {
+          {categories.map((cat, idx) => {
             const isActive = selectedId === cat._id;
             return (
-              <div key={cat._id} className="relative flex items-center py-4">
+              <div key={idx} className="relative flex items-center py-4">
                 {/* Bouton de la catégorie */}
                 <div
                   onClick={() => onSelect(cat)}
