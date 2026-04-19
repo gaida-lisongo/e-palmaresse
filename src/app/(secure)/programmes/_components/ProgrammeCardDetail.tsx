@@ -127,7 +127,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CardProps } from "@/app/_components/types";
+import { CardProps } from "@/app/(secure)/_components/types";
 
 export default function ProgrammeCardDetail({
   data,

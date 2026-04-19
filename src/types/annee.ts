@@ -1,5 +1,5 @@
 import { ComponentType } from "react";
-import { CardProps } from "@/app/_components/types"; // Ton interface de base pour les cartes
+import { CardProps } from "@/app/(secure)/_components/types"; // Ton interface de base pour les cartes
 
 export interface AcademicYear {
   _id: string;

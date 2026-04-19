@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { CardProps } from "@/app/_components/types";
+import type { CardProps } from "@/app/(secure)/_components/types";
 
 export default function ResourceCardDetail({
   data,
@@ -158,7 +158,9 @@ export default function ResourceCardDetail({
                   contentEditable
                   suppressContentEditableWarning
                   onInput={(event) => {
-                    const text = (event.currentTarget.textContent ?? "").trimEnd();
+                    const text = (
+                      event.currentTarget.textContent ?? ""
+                    ).trimEnd();
                     setDescription(text);
                   }}
                   className="min-h-[84px] w-full rounded-lg border border-stroke bg-gray-2 px-5 py-3 text-dark outline-none transition focus:border-primary dark:border-dark-3 dark:bg-dark-2 dark:text-white"

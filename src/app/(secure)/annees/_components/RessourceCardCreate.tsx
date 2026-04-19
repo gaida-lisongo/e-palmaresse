@@ -83,7 +83,7 @@
 
 import type { FormEvent } from "react";
 import { useState } from "react";
-import type { CardProps } from "@/app/_components/types";
+import type { CardProps } from "@/app/(secure)/_components/types";
 
 export default function ResourceCardCreate({ onSave, onBack }: CardProps) {
   const [designation, setDesignation] = useState("");

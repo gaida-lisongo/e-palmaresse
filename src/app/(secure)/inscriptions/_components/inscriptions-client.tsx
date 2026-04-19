@@ -1,7 +1,7 @@
 "use client";
 
-import LayoutPage from "@/app/_components/LayoutPage";
-import type { CardProps, PageData } from "@/app/_components/types";
+import LayoutPage from "@/app/(secure)/_components/LayoutPage";
+import type { CardProps, PageData } from "@/app/(secure)/_components/types";
 
 type Inscription = {
   id: string;
@@ -52,7 +52,8 @@ const categories = statusMeta.map((status) => ({
   total:
     status._id === "all"
       ? MOCK_INSCRIPTIONS.length
-      : MOCK_INSCRIPTIONS.filter((item) => item.categorieId === status._id).length,
+      : MOCK_INSCRIPTIONS.filter((item) => item.categorieId === status._id)
+          .length,
 }));
 
 const pageData: PageData = {
@@ -71,7 +72,9 @@ const pageData: PageData = {
 function InscriptionCard({ data }: { data: Inscription }) {
   return (
     <article className="rounded-2xl border border-stroke bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">{data.statut}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">
+        {data.statut}
+      </p>
       <h3 className="text-lg font-semibold text-dark">{data.etudiant}</h3>
       <p className="text-sm text-dark-5">
         {data.programme} • {data.annee}
@@ -80,25 +83,38 @@ function InscriptionCard({ data }: { data: Inscription }) {
   );
 }
 
-function InscriptionCardDetail({ data, onBack, onUpdate, onDelete }: CardProps) {
+function InscriptionCardDetail({
+  data,
+  onBack,
+  onUpdate,
+  onDelete,
+}: CardProps) {
   if (!data) return null;
   return (
     <section className="space-y-4 rounded-2xl border border-stroke bg-white p-6 shadow-sm">
       <div>
         <h2 className="text-xl font-semibold text-dark">{data.etudiant}</h2>
-        <p className="text-sm text-dark-4">{data.programme} • {data.annee}</p>
+        <p className="text-sm text-dark-4">
+          {data.programme} • {data.annee}
+        </p>
       </div>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">Statut</dt>
+          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">
+            Statut
+          </dt>
           <dd className="text-sm font-semibold text-dark">{data.statut}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">Programme</dt>
+          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">
+            Programme
+          </dt>
           <dd className="text-sm font-semibold text-dark">{data.programme}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">Année</dt>
+          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">
+            Année
+          </dt>
           <dd className="text-sm font-semibold text-dark">{data.annee}</dd>
         </div>
       </dl>
@@ -113,7 +129,7 @@ function InscriptionCardDetail({ data, onBack, onUpdate, onDelete }: CardProps) 
         <button
           type="button"
           onClick={() => onDelete?.(data)}
-          className="rounded-lg border border-danger px-4 py-2 text-sm font-semibold text-danger"
+          className="border-danger text-danger rounded-lg border px-4 py-2 text-sm font-semibold"
         >
           Supprimer
         </button>
@@ -133,8 +149,12 @@ function InscriptionCardCreate({ onSave, onBack }: CardProps) {
   return (
     <section className="space-y-4 rounded-2xl border border-stroke bg-white p-6 shadow-sm">
       <div>
-        <h2 className="text-xl font-semibold text-dark">Créer une inscription</h2>
-        <p className="text-sm text-dark-4">Structure initiale du formulaire à brancher sur le backend.</p>
+        <h2 className="text-xl font-semibold text-dark">
+          Créer une inscription
+        </h2>
+        <p className="text-sm text-dark-4">
+          Structure initiale du formulaire à brancher sur le backend.
+        </p>
       </div>
       <div className="flex gap-2">
         <button

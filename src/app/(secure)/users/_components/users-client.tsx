@@ -1,6 +1,6 @@
 "use client";
 
-import LayoutPage from "@/app/_components/LayoutPage";
+import LayoutPage from "@/app/(secure)/_components/LayoutPage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { UserModel } from "@/lib/Models/UserModel";

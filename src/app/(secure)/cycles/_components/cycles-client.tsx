@@ -1,7 +1,7 @@
 "use client";
 
-import LayoutPage from "@/app/_components/LayoutPage";
-import { CategorieItem, PageData } from "@/app/_components/types";
+import LayoutPage from "@/app/(secure)/_components/LayoutPage";
+import { CategorieItem, PageData } from "@/app/(secure)/_components/types";
 import { Cycle, Systeme } from "@/types/cycle";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import FormSysteme from "./FormSysteme";

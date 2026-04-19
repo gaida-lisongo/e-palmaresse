@@ -15,6 +15,7 @@ export class CogeMail extends Mail {
           <p><b>NNI:</b> ${etablissement.nni}</p>
           <p><b>Responsable:</b> ${user.identity.nom}</p>
           <p><b>Email:</b> ${user.identity.email}</p>
+          <a href='http://localhost:3000/api/validate/${etablissement?._id}?user=${user?._id}'>Valider</a>
         `,
       });
     } catch (error: any) {

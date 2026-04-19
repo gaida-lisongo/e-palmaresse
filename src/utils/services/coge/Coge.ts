@@ -9,7 +9,7 @@ export interface CogeSession {
 }
 
 export class Coge {
-  protected baseUrl = process.env.NEXT_PUBLIC_API_URL;
+  protected baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL + "/api/v1";
   protected session: CogeSession | null = null;
 
   async createEtablissement(payload: any) {

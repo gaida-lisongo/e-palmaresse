@@ -20,12 +20,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: PropsWithChildren) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning>
       <body>
         <Providers>
           <NextTopLoader color="#5750F1" showSpinner={false} />
 
-          <div className="flex min-h-screen">{children}</div>
+          <div className="flex min-h-screen w-full flex-col">{children}</div>
         </Providers>
       </body>
     </html>

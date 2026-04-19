@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CardProps } from "@/app/_components/types";
+import { CardProps } from "@/app/(secure)/_components/types";
 
 export default function FormAnnee({ onSave, onBack }: CardProps) {
   const [formData, setFormData] = useState({

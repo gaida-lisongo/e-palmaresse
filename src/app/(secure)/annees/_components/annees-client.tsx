@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import LayoutPage from "@/app/_components/LayoutPage";
-import type { CategorieItem, PageData } from "@/app/_components/types";
+import LayoutPage from "@/app/(secure)/_components/LayoutPage";
+import type { CategorieItem, PageData } from "@/app/(secure)/_components/types";
 import { AnneeModel } from "@/lib/Models/AnneeModel";
 import type { AcademicYear, AnneeResource } from "@/types/annee";
 import ResourceCardItem from "./RessourceCardItem";

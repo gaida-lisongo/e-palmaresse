@@ -1,9 +1,13 @@
 "use client";
 
-import { CardProps } from "@/app/_components/types";
+import { CardProps } from "@/app/(secure)/_components/types";
 import { useState } from "react";
 
-export default function UserCardCreate({ onSave, onBack }: CardProps) {
+export default function UserCardCreate({
+  onSave,
+  onBack,
+  formard,
+}: CardProps & { formard?: () => void }) {
   const [form, setForm] = useState({
     matricule: "",
     grade: "",

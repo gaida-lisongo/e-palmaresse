@@ -1,7 +1,7 @@
 "use client";
 
-import LayoutPage from "@/app/_components/LayoutPage";
-import type { CardProps, PageData } from "@/app/_components/types";
+import LayoutPage from "@/app/(secure)/_components/LayoutPage";
+import type { CardProps, PageData } from "@/app/(secure)/_components/types";
 
 type Ressource = {
   id: string;
@@ -12,9 +12,27 @@ type Ressource = {
 };
 
 const MOCK_RESSOURCES: Ressource[] = [
-  { id: "r1", type: "province", designation: "Nouakchott", statut: "actif", categorieId: "province" },
-  { id: "r2", type: "systeme", designation: "LMD", statut: "actif", categorieId: "systeme" },
-  { id: "r3", type: "cycle", designation: "Licence", statut: "actif", categorieId: "cycle" },
+  {
+    id: "r1",
+    type: "province",
+    designation: "Nouakchott",
+    statut: "actif",
+    categorieId: "province",
+  },
+  {
+    id: "r2",
+    type: "systeme",
+    designation: "LMD",
+    statut: "actif",
+    categorieId: "systeme",
+  },
+  {
+    id: "r3",
+    type: "cycle",
+    designation: "Licence",
+    statut: "actif",
+    categorieId: "cycle",
+  },
 ];
 
 const types = [
@@ -32,7 +50,8 @@ const categories = types.map((type) => ({
   total:
     type._id === "all"
       ? MOCK_RESSOURCES.length
-      : MOCK_RESSOURCES.filter((resource) => resource.categorieId === type._id).length,
+      : MOCK_RESSOURCES.filter((resource) => resource.categorieId === type._id)
+          .length,
 }));
 
 const pageData: PageData = {
@@ -51,7 +70,9 @@ const pageData: PageData = {
 function RessourceCard({ data }: { data: Ressource }) {
   return (
     <article className="rounded-2xl border border-stroke bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">{data.type}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">
+        {data.type}
+      </p>
       <h3 className="text-lg font-semibold text-dark">{data.designation}</h3>
       <p className="text-sm text-dark-5">Statut : {data.statut}</p>
     </article>
@@ -68,12 +89,18 @@ function RessourceCardDetail({ data, onBack, onUpdate, onDelete }: CardProps) {
       </div>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">Statut</dt>
+          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">
+            Statut
+          </dt>
           <dd className="text-sm font-semibold text-dark">{data.statut}</dd>
         </div>
         <div>
-          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">Catégorie</dt>
-          <dd className="text-sm font-semibold text-dark">{data.categorieId}</dd>
+          <dt className="text-xs font-semibold uppercase tracking-[0.3em] text-dark-4">
+            Catégorie
+          </dt>
+          <dd className="text-sm font-semibold text-dark">
+            {data.categorieId}
+          </dd>
         </div>
       </dl>
       <div className="flex flex-wrap gap-2">
@@ -87,7 +114,7 @@ function RessourceCardDetail({ data, onBack, onUpdate, onDelete }: CardProps) {
         <button
           type="button"
           onClick={() => onDelete?.(data)}
-          className="rounded-lg border border-danger px-4 py-2 text-sm font-semibold text-danger"
+          className="border-danger text-danger rounded-lg border px-4 py-2 text-sm font-semibold"
         >
           Supprimer
         </button>
@@ -108,7 +135,9 @@ function RessourceCardCreate({ onSave, onBack }: CardProps) {
     <section className="space-y-4 rounded-2xl border border-stroke bg-white p-6 shadow-sm">
       <div>
         <h2 className="text-xl font-semibold text-dark">Créer une ressource</h2>
-        <p className="text-sm text-dark-4">Prototype du formulaire à alimenter plus tard.</p>
+        <p className="text-sm text-dark-4">
+          Prototype du formulaire à alimenter plus tard.
+        </p>
       </div>
       <div className="flex gap-2">
         <button
