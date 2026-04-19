@@ -301,9 +301,9 @@ export default function DataTable({
       <div className="rounded-[10px] border border-stroke bg-gray-2 p-5 dark:border-dark-3 dark:bg-[#0d1726]/50">
         {filteredItems.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {filteredItems.map((item) => (
+            {filteredItems.map((item, idx) => (
               <div
-                key={item._id}
+                key={idx}
                 onClick={() => onSelectItem(item)}
                 className="group cursor-pointer transition-all"
               >

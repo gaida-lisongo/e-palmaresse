@@ -16,7 +16,7 @@ export class CycleModel extends Model<Systeme> {
     }
   }
 
-  async createCcyle(
+  async createCycle(
     payload: Partial<Cycle> & Record<string, any>,
   ): Promise<Cycle> {
     return this.withCycleEndpoint(async () => {

@@ -17,7 +17,9 @@ export default function LayoutPage({
   CardItem: ComponentType<any>;
   CardDetail: ComponentType<CardProps>;
   CardCreate: ComponentType<CardProps>;
-  pageData: PageData;
+  pageData: PageData & {
+    filterFn?: (item: any, activeCat: any) => boolean;
+  };
 }) {
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -42,11 +44,10 @@ export default function LayoutPage({
   // Filtrer les données selon la catégorie active (robuste: ignore undefined/null items)
   const displayData = (pageData.data ?? []).filter((item: any) => {
     if (!item || typeof item !== "object") return false;
-    if (!activeCat) return true;
-    if (activeCat._id === "all") return true;
-    const categorieId =
-      item.categorieId ?? item.academicYearId ?? item.annee ?? item.yearId;
-    return categorieId === activeCat._id;
+
+    if (!pageData.filterFn) return true;
+
+    return pageData.filterFn(item, activeCat);
   });
 
   const handleSelectCategory = (category: CategorieItem) => {

@@ -5,9 +5,13 @@ import { useState } from "react";
 import InputGroup from "@/components/FormElements/InputGroup";
 import { ShowcaseSection } from "@/components/Layouts/showcase-section";
 
-export default function FormSysteme({ onSave, onBack }: CardProps) {
+export default function FormSysteme({
+  data = null,
+  onSave,
+  onBack,
+}: CardProps) {
   const [formData, setFormData] = useState({
-    designation: "",
+    designation: data,
   });
   const [loading, setLoading] = useState(false);
 
