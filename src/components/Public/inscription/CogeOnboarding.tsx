@@ -133,7 +133,7 @@ export default function CogeOnboarding({
       // On peut ajouter un petit délai ou un message de succès avant si on veut
       // Juste avant router.push :
       setTimeout(() => {
-        router.push(`/scholls/${cogeData?.slug}`);
+        router.push(`/schools/${etablissement?.slug}`);
       }, 2000);
 
       // Et dans votre Loader, passez un message dynamique :
