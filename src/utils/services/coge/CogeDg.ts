@@ -9,6 +9,24 @@ export class CogeDg extends Coge {
     return fetch(fallbackUrl, init);
   }
 
+  async listCogesByEtab(slug: string) {
+    const res = await fetch(`${this.baseUrl}/coge/etab/${slug}`);
+    if (!res.ok) throw new Error("Impossible de récupérer le COGE");
+    const data = await res.json();
+    return (data as any)?.data || [];
+  }
+
+  async updateCogePrivilege(cogeId: string, privilege: string) {
+    const res = await fetch(`${this.baseUrl}/coge`, {
+      method: "PUT",
+      body: JSON.stringify({ _id: cogeId, privilege }),
+      headers: { "Content-Type": "application/json" },
+    });
+    if (!res.ok) throw new Error("Mise à jour du privilège impossible");
+    const data = await res.json();
+    return (data as any)?.data;
+  }
+
   async createEtablissement(payload: any) {
     try {
       const model = new EtablissementModel();
@@ -39,7 +57,7 @@ export class CogeDg extends Coge {
     user_id: string,
     etab_id: string,
     secret: string,
-    privilege: string,
+    privilege: string = "DG",
   ) {
     try {
       const res = await fetch(`${this.baseUrl}/coge`, {

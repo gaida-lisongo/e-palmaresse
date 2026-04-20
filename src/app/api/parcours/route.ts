@@ -11,6 +11,23 @@ type ParcoursResponse = {
 };
 
 export async function GET(req: NextRequest) {
+  const matricule = req.nextUrl.searchParams.get("matricule")?.trim() || "";
+  if (matricule) {
+    const apiBaseUrl = process.env.API_BASE_URL || "http://localhost:5000/api/v1";
+    const result = await request<ParcoursResponse>({
+      url: `${apiBaseUrl}/parcours?matricule=${encodeURIComponent(matricule)}`,
+    });
+
+    if (!result.ok) {
+      return NextResponse.json(
+        { success: false, message: result.error.message, details: result.error.details },
+        { status: result.status || 500 },
+      );
+    }
+
+    return NextResponse.json(result.data, { status: 200 });
+  }
+
   const slugEtab = req.nextUrl.searchParams.get("slugEtab")?.trim() || "";
   const slugAnnee = req.nextUrl.searchParams.get("slugAnnee")?.trim() || "";
   const slugProgramme = req.nextUrl.searchParams.get("slugProgramme")?.trim() || "";

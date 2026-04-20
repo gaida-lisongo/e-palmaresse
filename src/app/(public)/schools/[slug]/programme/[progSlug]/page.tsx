@@ -173,12 +173,12 @@ function ParcourCard({
           </span>
           <div className="mt-1 flex items-center gap-2">
             <span className="text-base font-black text-dark dark:text-white">
-              {p.ncv}/20
+              {p.ncv}/60
             </span>
             <div className="h-2 w-20 overflow-hidden rounded-full bg-stroke dark:bg-dark-4">
               <div
                 className="h-full bg-primary"
-                style={{ width: `${Math.min((p.ncv / 20) * 100, 100)}%` }}
+                style={{ width: `${Math.min((p.ncv / 60) * 100, 100)}%` }}
               />
             </div>
           </div>
@@ -199,18 +199,16 @@ function ParcourCard({
           </span>
           <div className="mt-1 flex gap-2">
             <span
-              className={`text-sm font-bold italic ${
-                p.isGraduated ? "text-primary" : "text-dark-5"
-              }`}
+              className={`text-sm font-bold italic ${p.isGraduated ? "text-primary" : "text-dark-5"
+                }`}
             >
               {p.isGraduated ? "Passe" : "Double"}
             </span>
             <span
-              className={`inline-flex rounded-lg px-2.5 py-0.5 text-xs font-bold ${
-                p.isActive
+              className={`inline-flex rounded-lg px-2.5 py-0.5 text-xs font-bold ${p.isActive
                   ? "bg-success/10 text-success"
                   : "bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-300"
-              }`}
+                }`}
             >
               {p.isActive ? "Actif" : "Inactif"}
             </span>

@@ -55,6 +55,29 @@ export async function PUT(req: Request) {
   }
 }
 
+export async function PATCH(req: Request) {
+  try {
+    const { user, etablissement, coge, api_secret } = await req.json();
+    const current = await getSession();
+    if (!current) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const nextSession = {
+      ...current,
+      user: { ...(current as any).user, ...(user || {}) },
+      etablissement: etablissement || (current as any).etablissement,
+      coge: coge || (current as any).coge,
+      api_secret: api_secret || (current as any).api_secret,
+    };
+
+    await createSession(nextSession);
+    return NextResponse.json({ data: nextSession });
+  } catch (e: any) {
+    return NextResponse.json({ message: e.message || "Update failed" }, { status: 400 });
+  }
+}
+
 export async function GET() {
   const session = await getSession();
 
