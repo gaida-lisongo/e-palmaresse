@@ -54,6 +54,7 @@ export abstract class Model<T> {
   }
 
   unwrap<TResult>(response: any): TResult {
+    console.log("Response unwrapped", response);
     if (response && typeof response === "object" && "data" in response)
       return response.data as TResult;
     return response as TResult;

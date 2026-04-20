@@ -99,6 +99,7 @@ export default function SchoolForm({
   }, []);
 
   useEffect(() => {
+    console.log(activeYear, "activeYear");
     let cancelled = false;
     const loadProducts = async () => {
       if (!activeYear || !canUseAb) return;
@@ -107,6 +108,7 @@ export default function SchoolForm({
       try {
         const years = await model.readData();
         const currentYear = years.find((item: any) => item.slug === activeYear);
+        console.log(currentYear, "currentYear");
         if (!currentYear?._id) {
           if (!cancelled) {
             setProducts([]);
@@ -116,12 +118,13 @@ export default function SchoolForm({
         }
 
         const resources = await model.getResources(currentYear._id);
+        console.log(resources, "resources");
         const productItems = (resources || [])
-          .filter((item: any) => item?.category === "Frais")
           .map((item: any) => ({
             _id: item._id,
             designation: item.designation,
             amount: Number(item.amount || 0),
+            slug: item.slug,
           }));
 
         if (!cancelled) {
@@ -229,12 +232,11 @@ export default function SchoolForm({
 
     setRunning(false);
     setMessage(
-      `Terminé: ${success} commande(s) générée(s), ${failed} échec(s). ${
-        userEmail
-          ? mailSent
-            ? "Rapport envoyé par email."
-            : "Rapport non envoyé (erreur SMTP/API)."
-          : "Aucun email utilisateur trouvé pour l'envoi du rapport."
+      `Terminé: ${success} commande(s) générée(s), ${failed} échec(s). ${userEmail
+        ? mailSent
+          ? "Rapport envoyé par email."
+          : "Rapport non envoyé (erreur SMTP/API)."
+        : "Aucun email utilisateur trouvé pour l'envoi du rapport."
       }`,
     );
   };

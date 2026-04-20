@@ -11,7 +11,7 @@ export class CogeAb extends Coge {
   async create(payload: { matricule: string; productIds: string[]; slugAnnee: string }) {
     const res = await this.fetchWithFallback(
       `${this.baseUrl}/school/ab`,
-      `${this.baseUrl}/ab`,
+      `${this.baseUrl}/school/ab`,
       {
         method: "POST",
         headers: this.getHeaders(),
@@ -25,7 +25,7 @@ export class CogeAb extends Coge {
   async update(commandeId: string, payload: { status: string; productIds?: string[] }) {
     const res = await this.fetchWithFallback(
       `${this.baseUrl}/school/ab/commande/${commandeId}`,
-      `${this.baseUrl}/ab/commande/${commandeId}`,
+      `${this.baseUrl}/school/ab/commande/${commandeId}`,
       {
         method: "PUT",
         headers: this.getHeaders(),

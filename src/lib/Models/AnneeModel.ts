@@ -60,6 +60,8 @@ export class AnneeModel extends Model<AcademicYear> {
       try {
         // Products endpoint expects year filter as query param.
         const res = await this.request(`?annee=${yearId}`);
+
+        console.log("products fetched", res);
         return this.unwrap<AnneeResource[]>(res) ?? [];
       } catch (error) {
         console.error("Erreur lors de la récupération des ressources");
