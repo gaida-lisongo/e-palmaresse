@@ -10,7 +10,7 @@ export default async function SchoolPage() {
           Offres Académiques
         </h2>
         <p className="text-dark-5">
-          Sélectionnez un programme pour voir les détails du parcours.
+          Sélectionnez un programme pour voir les détails des parcours.
         </p>
       </div>
 

@@ -1,4 +1,4 @@
-import { Etablissement, Province } from "@/types";
+import { Etablissement, ParcoursApi, Province } from "@/types";
 
 export class School {
   // Configuration de base
@@ -136,7 +136,34 @@ export class School {
     return await this.request<Etablissement[]>();
   }
 
+  async fetcFilieresEtab(slug: string): Promise<any[]> {
+    this.withAnotherPath(`/filieres/etablissements?etab=${slug}`);
+    return await this.request<any[]>();
+  }
+
+  async fetcProgrammesFiliere(filiereId: string): Promise<any[]> {
+    this.withAnotherPath(`/programmes?filiereId=${filiereId}`);
+    return await this.request<any[]>();
+  }
+
+  async fetcParcoursEtab({
+    annee,
+    etab,
+    programme,
+  }: any): Promise<ParcoursApi[]> {
+    this.withAnotherPath(`/parcours/${etab}/${annee}?slug=${programme}`);
+    return await this.request<ParcoursApi[]>();
+  }
+
   // --- Gestion du Cache ---
+  // À ajouter dans School.tsx
+
+  /**
+   * Accesseur statique pour le cache
+   */
+  static getSchoolsFromCache(): Etablissement[] {
+    return School._schoolsCache;
+  }
 
   static clearCache() {
     School._schoolsCache = [];

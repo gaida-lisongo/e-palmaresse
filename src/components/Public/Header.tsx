@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { TopBar } from "./TopBar";
+import { UserIcon } from "@heroicons/react/24/outline";
 import { publicMenu } from "@/utils/menu";
 
-export function PublicHeader() {
+export function PublicHeader({
+  showLogin,
+}: {
+  showLogin: (status: boolean) => void;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
     <>
       <TopBar />
@@ -15,8 +19,10 @@ export function PublicHeader() {
       <header className="sticky top-0 z-50 border-b border-stroke bg-white/80 shadow-md backdrop-blur-xl dark:border-dark-3 dark:bg-dark/80">
         <div className="mx-auto flex max-w-screen-2xl items-center justify-between px-4 py-4">
           {/* LOGO */}
-          <Link href="/" className="text-xl font-bold text-primary">
-            ESURSI
+          <Link href="/" className="flex items-center gap-2">
+            <span className="text-xl font-bold text-dark dark:text-white">
+              ELMESA<span className="text-primary">CD</span>
+            </span>
           </Link>
 
           {/* MENU */}
@@ -54,12 +60,14 @@ export function PublicHeader() {
 
           {/* ACTIONS */}
           <div className="hidden items-center gap-3 md:flex">
-            <Link
-              href="/connexion"
-              className="text-sm font-medium hover:text-primary"
+            {/* BOUTON D'ACTION POUR LA MODAL */}
+            <button
+              onClick={() => showLogin(true)}
+              className="flex items-center gap-2 rounded-lg bg-primary/10 px-5 py-2.5 text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-white"
             >
-              Connexion
-            </Link>
+              <UserIcon className="h-5 w-5" />
+              <span>Espace COGE</span>
+            </button>
 
             <Link
               href="/inscription"

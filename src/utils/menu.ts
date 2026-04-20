@@ -17,13 +17,25 @@ export const publicMenu: PublicMenuItem[] = [
   },
   {
     name: "Établissements",
-    path: "/school",
+    path: "/schools",
   },
   {
-    name: "Services",
-    children: [
-      { name: "Vérification étudiant", path: "/verify" },
-      { name: "Demande diplôme", path: "/diploma" },
-    ],
+    name: "Formations",
+    path: "/formations",
   },
+  {
+    name: "A propos",
+    path: "/about",
+  },
+  {
+    name: "Nous Contacter",
+    path: "/contact",
+  },
+  //   {
+  //     name: "Services",
+  //     children: [
+  //       { name: "Vérification étudiant", path: "/verify" },
+  //       { name: "Demande diplôme", path: "/diploma" },
+  //     ],
+  //   },
 ];

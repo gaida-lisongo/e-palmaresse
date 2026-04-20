@@ -1,11 +1,12 @@
-// src/app/(public)/school/[slug]/_components/SchoolAbout.tsx
-"use client";
-
+import { School } from "@/utils/services/school/School";
 import SchoolAnnee from "./SchoolAnnee";
 import SchoolFilieres from "./SchoolFilieres";
 import SchoolForm from "./SchoolForm";
 
-export default function SchoolAbout({ school }: { school: any }) {
+export default async function SchoolAbout({ school }: { school: any }) {
+  const model = new School();
+  const filieres = await model.fetcFilieresEtab(school.slug);
+  console.log("All filiere of this etabs ", filieres);
   return (
     <div className="flex flex-col gap-8">
       {/* Description Rapide */}
@@ -14,12 +15,14 @@ export default function SchoolAbout({ school }: { school: any }) {
         className="rounded-2xl border border-stroke bg-white p-6 shadow-sm dark:border-dark-3 dark:bg-dark-2"
       >
         <h3 className="mb-4 text-xl font-bold text-dark dark:text-white">
-          À propos
+          Localisation :{" "}
+          {school?.province?._id
+            ? school?.province?.designation
+            : school?.province}
         </h3>
-        <p className="text-sm leading-relaxed text-dark-5 dark:text-dark-6">
-          {school?.description ??
-            "Cet établissement n'a pas encore renseigné de description officielle."}
-        </p>
+        {school.isVerified
+          ? "Cet établissement est officiellement reconnu par le Ministère de l'ESU. Les diplômes délivrés sont conformes aux normes nationales."
+          : "La vérification administrative de cet établissement est en cours. Les usagers sont priés de consulter le Secrétariat Général pour plus de détails."}
       </section>
 
       {/* Sélecteur d'Année (Pilote le contexte) */}

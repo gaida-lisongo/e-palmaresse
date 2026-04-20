@@ -36,3 +36,12 @@ export interface Parcours {
   mention: string;
   isGraduated: boolean;
 }
+
+export interface ParcoursApi {
+  count: number;
+  items: Parcours[];
+  meta?: {
+    school: string;
+    session: string;
+  };
+}

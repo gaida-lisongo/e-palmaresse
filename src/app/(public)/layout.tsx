@@ -1,13 +1,15 @@
 // src/app/(public)/layout.tsx
 "use client";
 
-import { PropsWithChildren, useEffect } from "react";
+import { PropsWithChildren, useEffect, useState } from "react";
 import { PublicHeader } from "@/components/Public/Header";
 import { PublicFooter } from "@/components/Public/Footer";
 import { StudentQuickCheck } from "@/components/Public/student/QuickCheck";
 import { School } from "@/utils/services/school/School";
+import LoginModal from "@/components/Public/LoginModal";
 
 export default function PublicLayout({ children }: PropsWithChildren) {
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
   useEffect(() => {
     const initData = async () => {
       const schoolModel = new School();
@@ -33,12 +35,14 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
   return (
     <div className="flex min-h-screen flex-col bg-white dark:bg-[#020d1a]">
-      <PublicHeader />
+      <PublicHeader showLogin={setIsLoginOpen} />
       <main className="w-full flex-1">
         <div className="mx-auto w-full max-w-screen-2xl">{children}</div>
       </main>
       <PublicFooter />
       <StudentQuickCheck />
+      {/* INTEGRATION DE LA MODAL */}
+      <LoginModal open={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </div>
   );
 }
