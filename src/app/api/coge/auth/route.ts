@@ -6,11 +6,11 @@ import { clearSession, createSession, getSession } from "@/utils/auth/cogeAuth";
 
 export async function POST(req: Request) {
   try {
-    const { email } = await req.json();
+    const { email, slug } = await req.json();
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    setOTP(email, otp);
+    setOTP(email, slug, otp);
 
     const mail = new CogeMail();
     await mail.sendOTP(email, otp);
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   }
 }
 
-export async function FETCH(req: Request) {
+export async function PUT(req: Request) {
   try {
     const { email, otp } = await req.json();
 
@@ -37,6 +37,8 @@ export async function FETCH(req: Request) {
       throw new Error("OTP invalide");
     }
 
+    console.log("User ", stored);
+
     deleteOTP(email);
 
     const model = new Coge();
@@ -45,7 +47,7 @@ export async function FETCH(req: Request) {
     const session = await model.authenticate(email);
 
     /** 🔥 CREATE SESSION */
-    createSession(session);
+    await createSession(session);
 
     return NextResponse.json({ data: session });
   } catch (e: any) {

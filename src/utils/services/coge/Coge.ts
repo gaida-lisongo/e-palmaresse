@@ -59,17 +59,19 @@ export class Coge {
 
   async authenticate(email: string) {
     try {
-      const res = await fetch(`${this.baseUrl}/coge/check`, {
+      const req = await fetch(`${this.baseUrl}/coge/check`, {
         method: "POST",
         body: JSON.stringify({ email }),
         headers: { "Content-Type": "application/json" },
       });
 
-      const data = await res.json();
+      const { data } = await req.json();
 
-      if (!res.ok) throw new Error(data.message);
+      console.log("response: ", data);
 
-      this.session = data.data;
+      if (!req.ok) throw new Error(req.statusText);
+
+      this.session = data;
       return this.session;
     } catch (error: any) {
       console.error("Coge.authenticate:", error.message);

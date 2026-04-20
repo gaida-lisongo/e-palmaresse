@@ -2,19 +2,31 @@
 
 import { cookies } from "next/headers";
 
-export function createSession(session: any) {
-  cookies().set("coge_session", JSON.stringify(session), {
+/**
+ * Crée la session (Doit être async car c'est une Server Action)
+ */
+export async function createSession(session: any) {
+  const cookieStore = await cookies(); // Utilise await ici aussi pour les versions récentes
+  cookieStore.set("coge_session", JSON.stringify(session), {
     httpOnly: true,
-    secure: true,
+    secure: process.env.NODE_ENV === "production",
     path: "/",
   });
 }
 
-export function getSession() {
-  const cookie = cookies().get("coge_session");
+/**
+ * Récupère la session
+ */
+export async function getSession() {
+  const cookieStore = await cookies();
+  const cookie = cookieStore.get("coge_session");
   return cookie ? JSON.parse(cookie.value) : null;
 }
 
-export function clearSession() {
-  cookies().delete("coge_session");
+/**
+ * Supprime la session
+ */
+export async function clearSession() {
+  const cookieStore = await cookies();
+  cookieStore.delete("coge_session");
 }

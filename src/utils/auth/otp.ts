@@ -1,8 +1,12 @@
-const store = new Map<string, { otp: string; expires: number }>();
+const store = new Map<
+  string,
+  { etablissement: string; otp: string; expires: number }
+>();
 
-export function setOTP(email: string, otp: string) {
+export function setOTP(email: string, slug: string, otp: string) {
   store.set(email, {
     otp,
+    etablissement: slug,
     expires: Date.now() + 5 * 60 * 1000,
   });
 }
