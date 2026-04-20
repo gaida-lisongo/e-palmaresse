@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 const contacts = [
   { label: "Téléphone", value: "+243 810 000 000" },
@@ -16,8 +17,16 @@ export default function ContactPage() {
     setLoading(true);
     setMessage(null);
     try {
-      // fake call
-      await new Promise((r) => setTimeout(r, 600));
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        body: JSON.stringify({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          topic: formData.get("topic"),
+          message: formData.get("message"),
+        }),
+      });
+      if (!res.ok) throw new Error("send_failed");
       setMessage("Message envoyé. Nous revenons vers vous très vite.");
     } catch (e) {
       setMessage("Impossible d'envoyer le message.");
@@ -39,12 +48,14 @@ export default function ContactPage() {
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-8 px-6 py-14 lg:grid-cols-[1fr_0.9fr]">
-        <div className="space-y-4 rounded-3xl border border-stroke/60 bg-white p-6 shadow-sm dark:border-dark-3 dark:bg-dark-2">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="space-y-4 rounded-3xl border border-stroke/60 bg-white p-6 shadow-sm dark:border-dark-3 dark:bg-dark-2"
+        >
           <h3 className="text-xl font-bold text-dark dark:text-white">Écrivez-nous</h3>
-          <form
-            action={handleSubmit}
-            className="grid gap-3"
-          >
+          <form action={handleSubmit} className="grid gap-3">
             <input
               name="name"
               placeholder="Nom complet"
@@ -83,13 +94,22 @@ export default function ContactPage() {
             </button>
           </form>
           {message && <p className="text-sm text-primary">{message}</p>}
-        </div>
+        </motion.div>
 
-        <div className="space-y-4 rounded-3xl border border-stroke/60 bg-white p-6 shadow-sm dark:border-dark-3 dark:bg-dark-2">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.05 }}
+          className="space-y-4 rounded-3xl border border-stroke/60 bg-white p-6 shadow-sm dark:border-dark-3 dark:bg-dark-2"
+        >
           <h3 className="text-xl font-bold text-dark dark:text-white">Coordonnées directes</h3>
           <div className="grid gap-3">
             {contacts.map((item) => (
-              <div key={item.label} className="rounded-xl border border-stroke/60 bg-gray-1 px-4 py-3 dark:border-dark-3 dark:bg-dark">
+              <div
+                key={item.label}
+                className="rounded-xl border border-stroke/60 bg-gray-1 px-4 py-3 dark:border-dark-3 dark:bg-dark"
+              >
                 <p className="text-xs uppercase tracking-[0.2em] text-primary">{item.label}</p>
                 <p className="text-sm font-semibold text-dark dark:text-white">{item.value}</p>
               </div>
@@ -98,7 +118,7 @@ export default function ContactPage() {
           <div className="rounded-2xl bg-gradient-to-r from-primary/10 to-primary/5 px-4 py-3 text-sm text-primary">
             Notre équipe répond sous 24h ouvrées.
           </div>
-        </div>
+        </motion.div>
       </section>
     </main>
   );

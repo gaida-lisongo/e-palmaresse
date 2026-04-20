@@ -24,6 +24,13 @@ export default function AboutPage() {
   return (
     <main className="bg-gray-1 text-dark dark:bg-dark dark:text-white">
       <section className="relative overflow-hidden bg-gradient-to-br from-[#5A4BFF] via-[#7D5BFF] to-[#0f172a] py-16 text-white">
+        <Image
+          src="/images/esursi/photo_10.webp"
+          alt="About"
+          fill
+          className="object-cover opacity-20 blur-sm"
+          priority
+        />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_10%_20%,rgba(255,255,255,0.1),transparent_30%),radial-gradient(circle_at_90%_10%,rgba(255,255,255,0.08),transparent_25%)]" />
         <div className="relative mx-auto max-w-6xl px-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Notre vision</p>

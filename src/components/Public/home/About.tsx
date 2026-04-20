@@ -77,7 +77,12 @@ export default function About() {
               </div>
             ))}
           </div>
-          <div className="mt-5 overflow-hidden rounded-2xl">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="mt-5 overflow-hidden rounded-2xl"
+          >
             <Image
               src="/images/esursi/check-3.jpg"
               alt="Admissions"
@@ -85,7 +90,7 @@ export default function About() {
               height={800}
               className="h-60 w-full object-cover"
             />
-          </div>
+          </motion.div>
         </motion.div>
       </div>
     </section>

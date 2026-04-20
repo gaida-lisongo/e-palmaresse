@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { School } from "@/utils/services/school/School";
 import { Province, Etablissement } from "@/types";
+import Image from "next/image";
+import { motion } from "framer-motion";
 
 type FiliereGroup = {
   _id: string;
@@ -19,12 +21,17 @@ export default function FormationsPage() {
   const [selectedProgramme, setSelectedProgramme] = useState<string>("");
   const [schools, setSchools] = useState<Etablissement[]>([]);
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filieresList, setFilieresList] = useState<any[]>([]);
 
   const schoolService = useMemo(() => new School(), []);
 
   useEffect(() => {
     schoolService.fetchProvinces().then(setProvinces).catch(() => setProvinces([]));
-    schoolService.fetchFilieres().then((res: any) => setFilieres(res || [])).catch(() => {});
+    schoolService.fetchFilieres().then((res: any) => {
+      setFilieres(res || []);
+      setFilieresList(res || []);
+    }).catch(() => {});
   }, [schoolService]);
 
   useEffect(() => {
@@ -38,11 +45,21 @@ export default function FormationsPage() {
 
   useEffect(() => {
     if (!selectedProvince) return;
+    setLoading(true);
     schoolService
       .fetchSchoolsByProvince(selectedProvince)
       .then((res) => setSchools(res || []))
-      .catch(() => setSchools([]));
+      .catch(() => setSchools([]))
+      .finally(() => setLoading(false));
   }, [selectedProvince, schoolService]);
+
+  const filteredFilieres = useMemo(() => {
+    if (!search.trim()) return filieres;
+    return filieres.filter((f: any) =>
+      f.designation?.toLowerCase().includes(search.toLowerCase()) ||
+      f.slug?.toLowerCase().includes(search.toLowerCase()),
+    );
+  }, [filieres, search]);
 
   const filteredSchools = useMemo(() => {
     if (!selectedProgramme) return schools;
@@ -53,7 +70,15 @@ export default function FormationsPage() {
 
   return (
     <main className="min-h-screen bg-gray-1 dark:bg-dark">
-      <section className="bg-gradient-to-br from-[#5A4BFF] via-[#7D5BFF] to-[#0f172a] py-16 text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#5A4BFF] via-[#7D5BFF] to-[#0f172a] py-16 text-white">
+        <Image
+          src="/images/esursi/photo_10.webp"
+          alt="Hero"
+          fill
+          className="object-cover opacity-20 blur-sm"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#5A4BFF]/70 via-[#7D5BFF]/60 to-[#0f172a]/80" />
         <div className="mx-auto max-w-6xl px-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">Formations</p>
           <h1 className="mt-2 text-4xl font-black">Trouvez votre cursus</h1>
@@ -64,7 +89,12 @@ export default function FormationsPage() {
       </section>
 
       <section className="mx-auto max-w-6xl space-y-8 px-6 py-12">
-        <div className="grid gap-4 rounded-3xl border border-stroke/60 bg-white p-5 shadow-sm dark:border-dark-3 dark:bg-dark-2 lg:grid-cols-4">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="grid gap-4 rounded-3xl border border-stroke/60 bg-white p-5 shadow-sm dark:border-dark-3 dark:bg-dark-2 lg:grid-cols-4"
+        >
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Filière</p>
             <select
@@ -122,9 +152,24 @@ export default function FormationsPage() {
               {loading ? "Chargement..." : `${filteredSchools.length} établissement(s)`}
             </div>
           </div>
-        </div>
 
-        <div className="grid gap-4 rounded-3xl border border-stroke/60 bg-white p-6 shadow-sm dark:border-dark-3 dark:bg-dark-2">
+          <div className="space-y-2 lg:col-span-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Recherche</p>
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Rechercher une filière"
+              className="w-full rounded-xl border border-stroke bg-gray-1 px-3 py-3 text-sm font-semibold outline-none focus:border-primary dark:border-dark-3 dark:bg-dark"
+            />
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="grid gap-4 rounded-3xl border border-stroke/60 bg-white p-6 shadow-sm dark:border-dark-3 dark:bg-dark-2"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
@@ -136,20 +181,34 @@ export default function FormationsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filteredSchools.map((school) => (
-              <div
+              <motion.div
                 key={school._id}
-                className="rounded-2xl border border-stroke/60 bg-gray-1 p-4 transition hover:-translate-y-1 hover:border-primary/50 dark:border-dark-3 dark:bg-dark"
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="overflow-hidden rounded-2xl border border-stroke/60 bg-gray-1 transition hover:-translate-y-1 hover:border-primary/50 dark:border-dark-3 dark:bg-dark"
               >
-                <p className="text-xs uppercase tracking-[0.2em] text-primary">{school.province?.designation}</p>
-                <h4 className="text-lg font-bold text-dark dark:text-white">{school.designation}</h4>
-                <p className="text-sm text-dark-4 dark:text-dark-6">NNI {school.nni}</p>
-              </div>
+                <div className="h-32 w-full overflow-hidden">
+                  <Image
+                    src="/images/esursi/img-6.jpg"
+                    alt="Etablissement"
+                    width={600}
+                    height={240}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="p-4">
+                  <p className="text-xs uppercase tracking-[0.2em] text-primary">{school.province?.designation}</p>
+                  <h4 className="text-lg font-bold text-dark dark:text-white">{school.designation}</h4>
+                  <p className="text-sm text-dark-4 dark:text-dark-6">NNI {school.nni}</p>
+                </div>
+              </motion.div>
             ))}
             {filteredSchools.length === 0 && (
               <p className="text-sm text-dark-4 dark:text-dark-6">Aucun établissement pour ces critères.</p>
             )}
           </div>
-        </div>
+        </motion.div>
       </section>
     </main>
   );
