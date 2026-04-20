@@ -8,7 +8,7 @@ import { publicMenu } from "@/utils/menu";
 import { getSession } from "@/utils/auth/cogeAuth";
 import UserAccountModal from "./UserAccountModal"; // Import de la nouvelle modal
 
-export function PublicHeader({
+export function _PublicHeader({
   showLogin,
 }: {
   showLogin: (status: boolean) => void;

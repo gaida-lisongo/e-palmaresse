@@ -2,11 +2,12 @@
 "use client";
 
 import { PropsWithChildren, useEffect, useState } from "react";
-import { PublicHeader } from "@/components/Public/Header";
+// import { PublicHeader } from "@/components/Public/Header";
 import { PublicFooter } from "@/components/Public/Footer";
 import { StudentQuickCheck } from "@/components/Public/student/QuickCheck";
 import { School } from "@/utils/services/school/School";
 import LoginModal from "@/components/Public/LoginModal";
+import { PublicHeader } from "@/components/Public/Header/index";
 
 export default function PublicLayout({ children }: PropsWithChildren) {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
