@@ -11,18 +11,63 @@ import {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSchoolContext } from "../_context/SchoolContext";
-import { MOCK_PROGRAMMES } from "../../data";
+import { useEffect, useMemo, useState } from "react";
+import { request } from "@/utils/request";
 
-// Mock des programmes basés sur ton schéma Mongoose
+type ProgrammeItem = {
+  _id: string;
+  credits: number;
+  slug: string;
+  niveau: string;
+  description?: string;
+  filiere?: string | { _id: string; designation?: string };
+};
+
+type ProgrammesResponse = {
+  success?: boolean;
+  total?: number;
+  data?: ProgrammeItem[];
+};
+
 export default function SchoolProgrammes() {
   const { slug } = useParams(); // Récupère le slug de l'établissement (ex: 'unikin')
   const { activeFiliere, searchQuery } = useSchoolContext();
-  // Logique de filtrage (Mock)
-  const allProgrammes: any[] = MOCK_PROGRAMMES; // Ici ton fetch
-  const filteredProgrammes = allProgrammes.filter(
-    (p) =>
-      (!activeFiliere || p.filiere === activeFiliere) &&
-      p.niveau.toLowerCase().includes(searchQuery.toLowerCase()),
+  const [allProgrammes, setAllProgrammes] = useState<ProgrammeItem[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadProgrammes = async () => {
+      if (!activeFiliere) {
+        setAllProgrammes([]);
+        return;
+      }
+
+      setLoading(true);
+      const res = await request<ProgrammesResponse>({
+        url: `/api/programmes?filiereId=${encodeURIComponent(activeFiliere)}`,
+      });
+
+      if (!cancelled) {
+        setAllProgrammes(res.ok ? (res.data.data ?? []) : []);
+        setLoading(false);
+      }
+    };
+
+    loadProgrammes();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeFiliere]);
+
+  const filteredProgrammes = useMemo(
+    () =>
+      allProgrammes.filter((p) =>
+        p.niveau.toLowerCase().includes(searchQuery.toLowerCase()),
+      ),
+    [allProgrammes, searchQuery],
   );
 
   return (
@@ -39,7 +84,20 @@ export default function SchoolProgrammes() {
           <p className="text-[10px] font-bold uppercase text-dark-5">Offres</p>
         </div>
       </div>
-      {/* Grille des programmes */}
+      {!activeFiliere && (
+        <div className="rounded-3xl border border-dashed border-stroke bg-white py-10 text-center dark:border-dark-3 dark:bg-dark-2">
+          <p className="font-medium text-dark-5">
+            Sélectionnez d'abord une filière pour afficher ses programmes.
+          </p>
+        </div>
+      )}
+
+      {loading && (
+        <div className="rounded-3xl border border-stroke bg-white py-10 text-center dark:border-dark-3 dark:bg-dark-2">
+          <p className="font-medium text-dark-5">Chargement des programmes...</p>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {filteredProgrammes.map((programme, index) => (
           <motion.div
@@ -101,7 +159,7 @@ export default function SchoolProgrammes() {
       </div>
 
       {/* Message de bas de page si vide (Optionnel) */}
-      {MOCK_PROGRAMMES.length === 0 && (
+      {!loading && activeFiliere && filteredProgrammes.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-stroke py-20 dark:border-dark-3">
           <AcademicCapIcon className="mb-4 h-12 w-12 text-dark-5" />
           <p className="font-medium text-dark-5">

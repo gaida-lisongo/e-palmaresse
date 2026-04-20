@@ -9,6 +9,10 @@ export class Coge {
   protected baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL + "/api/v1";
   protected session: CogeSession | null = null;
 
+  setSession(session: CogeSession) {
+    this.session = session;
+  }
+
   // Méthodes que les enfants DOIVENT implémenter
   async create(payload: any): Promise<any> {
     throw new Error(

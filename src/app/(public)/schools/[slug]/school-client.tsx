@@ -5,7 +5,6 @@ import SchoolHeader from "./_components/SchoolHeader";
 import SchoolHero from "./_components/SchoolHero";
 import SchoolStats from "./_components/SchoolStats";
 import SchoolAbout from "./_components/SchoolAbout";
-import SchoolFilieres from "./_components/SchoolFilieres";
 
 export default function SchoolClient({ school }: { school: any }) {
   const [activeSection, setActiveSection] = useState("filieres");
@@ -20,8 +19,6 @@ export default function SchoolClient({ school }: { school: any }) {
         <SchoolStats school={school} />
 
         <SchoolAbout school={school} />
-
-        <SchoolFilieres school={school} />
       </div>
     </main>
   );

@@ -56,7 +56,7 @@ export async function PUT(req: Request) {
 }
 
 export async function GET() {
-  const session = getSession();
+  const session = await getSession();
 
   if (!session) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -66,6 +66,6 @@ export async function GET() {
 }
 
 export async function DELETE() {
-  clearSession();
+  await clearSession();
   return NextResponse.json({ message: "Déconnecté" });
 }
