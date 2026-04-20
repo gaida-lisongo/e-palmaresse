@@ -1,6 +1,3 @@
-import { EtablissementModel } from "@/lib/Models/EtablissementModel";
-import { UserModel } from "@/lib/Models/UserModel";
-
 export interface CogeSession {
   user: any;
   etablissement: any;
@@ -12,49 +9,35 @@ export class Coge {
   protected baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL + "/api/v1";
   protected session: CogeSession | null = null;
 
-  async createEtablissement(payload: any) {
-    try {
-      const model = new EtablissementModel();
-      const newEtab = await model.createEtablissement(payload);
-
-      console.log("New Etablissement created:", newEtab);
-      return newEtab;
-    } catch (error: any) {
-      console.error("Coge.createEtablissement:", error.message);
-      throw new Error("Erreur création établissement");
-    }
+  // Méthodes que les enfants DOIVENT implémenter
+  async create(payload: any): Promise<any> {
+    throw new Error(
+      "La méthode 'create' doit être implémentée par la classe fille",
+    );
   }
 
-  async createUser(payload: any) {
-    try {
-      const model = new UserModel();
-      const newUser = await model.createUser(payload);
-
-      console.log("New User created:", newUser);
-      return newUser;
-    } catch (error: any) {
-      console.error("Coge.createUser:", error.message);
-      throw new Error("Erreur création utilisateur");
-    }
+  async update(id: string, payload: any): Promise<any> {
+    throw new Error(
+      "La méthode 'update' doit être implémentée par la classe fille",
+    );
   }
 
-  async createCoge(user_id: string, etab_id: string, secret: string) {
-    try {
-      const res = await fetch(`${this.baseUrl}/coge`, {
-        method: "POST",
-        body: JSON.stringify({ user_id, etab_id, secret }),
-        headers: { "Content-Type": "application/json" },
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message);
-
-      return data.data;
-    } catch (error: any) {
-      console.error("Coge.createCoge:", error.message);
-      throw new Error("Erreur création COGE");
+  async delete(id: string): Promise<any> {
+    throw new Error(
+      "La méthode 'delete' doit être implémentée par la classe fille",
+    );
+  } /**
+   * Helper pour générer les headers typés
+   */
+  protected getHeaders(): HeadersInit {
+    if (!this.session?.api_secret) {
+      throw new Error("api_secret manquant dans la session");
     }
+
+    return {
+      "Content-Type": "application/json",
+      "api-secret": this.session.api_secret, // TypeScript est content ici car on a vérifié l'existence au-dessus
+    };
   }
 
   async authenticate(email: string) {
