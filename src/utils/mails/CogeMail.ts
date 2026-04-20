@@ -64,4 +64,41 @@ export class CogeMail extends Mail {
       throw new Error("Erreur envoi OTP");
     }
   }
+
+  async sendAbBulkReport(input: {
+    to: string;
+    etablissement: string;
+    activeYear: string;
+    total: number;
+    success: number;
+    failed: number;
+    rowsCsv: string;
+  }) {
+    try {
+      const contentBytes = Buffer.from(input.rowsCsv, "utf-8").toString("base64");
+      return await this.send({
+        to: input.to,
+        subject: `Rapport E-GUICHET AB - ${input.etablissement} (${input.activeYear})`,
+        html: `
+          <h2>Rapport de génération des commandes</h2>
+          <p><b>Établissement:</b> ${input.etablissement}</p>
+          <p><b>Année:</b> ${input.activeYear}</p>
+          <p><b>Total traité:</b> ${input.total}</p>
+          <p><b>Succès:</b> ${input.success}</p>
+          <p><b>Échecs:</b> ${input.failed}</p>
+          <p>Le détail est joint en CSV.</p>
+        `,
+        attachments: [
+          {
+            name: `rapport-ab-${input.activeYear}.csv`,
+            contentBytes,
+            contentType: "text/csv",
+          },
+        ],
+      });
+    } catch (error: any) {
+      console.error("MailCoge.sendAbBulkReport:", error.message);
+      throw new Error("Erreur envoi mail rapport AB");
+    }
+  }
 }

@@ -24,6 +24,14 @@ export default function SchoolAnnee() {
     return [...years].sort((a, b) => b.slug.localeCompare(a.slug)).slice(0, 3);
   }, [years]);
 
+  useEffect(() => {
+    if (!lastYears.length) return;
+    const exists = lastYears.some((year) => year.slug === activeYear);
+    if (!exists) {
+      setActiveYear(lastYears[0].slug);
+    }
+  }, [activeYear, lastYears, setActiveYear]);
+
   return (
     <section className="rounded-2xl border border-stroke bg-white p-6 shadow-sm dark:border-dark-3 dark:bg-dark-2">
       {/* HEADER */}

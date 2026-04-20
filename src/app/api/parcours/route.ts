@@ -14,6 +14,10 @@ export async function GET(req: NextRequest) {
   const slugEtab = req.nextUrl.searchParams.get("slugEtab")?.trim() || "";
   const slugAnnee = req.nextUrl.searchParams.get("slugAnnee")?.trim() || "";
   const slugProgramme = req.nextUrl.searchParams.get("slugProgramme")?.trim() || "";
+  const search = req.nextUrl.searchParams.get("search")?.trim() || "";
+  const page = parseInt(req.nextUrl.searchParams.get("page") || "1", 10);
+  const limit = parseInt(req.nextUrl.searchParams.get("limit") || "10", 10);
+  const offset = (page - 1) * limit;
 
   if (!slugEtab || !slugAnnee || !slugProgramme) {
     return NextResponse.json(
@@ -28,7 +32,9 @@ export async function GET(req: NextRequest) {
   const apiBaseUrl = process.env.API_BASE_URL || "http://localhost:5000/api/v1";
   const targetUrl = `${apiBaseUrl}/parcours/${encodeURIComponent(
     slugEtab,
-  )}/${encodeURIComponent(slugAnnee)}?slug=${encodeURIComponent(slugProgramme)}`;
+  )}/${encodeURIComponent(slugAnnee)}?slug=${encodeURIComponent(
+    slugProgramme,
+  )}&student=${encodeURIComponent(search)}&offset=${offset}&limit=${limit}`;
 
   const result = await request<ParcoursResponse>({
     url: targetUrl,

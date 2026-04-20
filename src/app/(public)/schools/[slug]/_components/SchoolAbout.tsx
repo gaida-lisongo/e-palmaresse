@@ -86,7 +86,7 @@ export default async function SchoolAbout({ school }: { school: any }) {
       <SchoolFilieres facultyGroups={facultyGroups} school={school} />
 
       {/* Formulaire de Commande (E-Guichet) */}
-      <SchoolForm />
+      <SchoolForm school={school} />
     </div>
   );
 }

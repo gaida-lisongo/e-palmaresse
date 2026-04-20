@@ -3,6 +3,12 @@ import { Coge } from "./Coge";
 import { EtablissementModel } from "@/lib/Models/EtablissementModel";
 
 export class CogeDg extends Coge {
+  private async fetchWithFallback(primaryUrl: string, fallbackUrl: string, init: RequestInit) {
+    const primary = await fetch(primaryUrl, init);
+    if (primary.status !== 404) return primary;
+    return fetch(fallbackUrl, init);
+  }
+
   async createEtablissement(payload: any) {
     try {
       const model = new EtablissementModel();
@@ -53,32 +59,52 @@ export class CogeDg extends Coge {
     }
   }
 
-  async create(payload: { slugAnnee: string; students: any[] }) {
-    const res = await fetch(
-      `${this.baseUrl}/dg?slugAnnee=${payload.slugAnnee}`,
+  async create(payload: {
+    slugEtab: string;
+    slugAnnee: string;
+    slugProgramme: string;
+    students: any[];
+  }) {
+    const query = new URLSearchParams({
+      slugEtab: payload.slugEtab,
+      slugAnnee: payload.slugAnnee,
+      slugProgramme: payload.slugProgramme,
+    }).toString();
+
+    const res = await this.fetchWithFallback(
+      `${this.baseUrl}/school/dg?${query}`,
+      `${this.baseUrl}/dg?${query}`,
       {
         method: "POST",
-        headers: this.getHeaders(), // Utilisation du helper typé
+        headers: this.getHeaders(),
         body: JSON.stringify(payload.students),
       },
     );
     return res.json();
   }
 
-  async update(parcoursId: string, payload: { isActive: boolean }) {
-    const res = await fetch(`${this.baseUrl}/dg/${parcoursId}`, {
-      method: "PUT",
-      headers: this.getHeaders(),
-      body: JSON.stringify(payload),
-    });
+  async update(parcoursId: string, payload: { programme?: string; isActive?: boolean }) {
+    const res = await this.fetchWithFallback(
+      `${this.baseUrl}/school/dg/${parcoursId}`,
+      `${this.baseUrl}/dg/${parcoursId}`,
+      {
+        method: "PUT",
+        headers: this.getHeaders(),
+        body: JSON.stringify(payload),
+      },
+    );
     return res.json();
   }
 
   async delete(parcoursId: string) {
-    const res = await fetch(`${this.baseUrl}/dg/parcours/${parcoursId}`, {
-      method: "DELETE",
-      headers: this.getHeaders(),
-    });
+    const res = await this.fetchWithFallback(
+      `${this.baseUrl}/school/dg/parcours/${parcoursId}`,
+      `${this.baseUrl}/dg/parcours/${parcoursId}`,
+      {
+        method: "DELETE",
+        headers: this.getHeaders(),
+      },
+    );
     return res.json();
   }
 }

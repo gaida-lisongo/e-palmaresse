@@ -17,7 +17,7 @@ const SchoolContext = createContext<SchoolContextType | undefined>(undefined);
 export function SchoolProvider({ children }: { children: ReactNode }) {
   const [activeFiliere, setActiveFiliere] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeYear, setActiveYear] = useState("2023-2024"); // Default
+  const [activeYear, setActiveYear] = useState(""); // Défini dynamiquement
 
   return (
     <SchoolContext.Provider
