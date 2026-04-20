@@ -14,14 +14,14 @@ export function PublicBreadcrumb({
   image,
 }: BreadcrumbProps) {
   return (
-    <section className="relative flex h-[220px] w-full items-center justify-center overflow-hidden text-center">
+    <section className="relative flex h-[380px] w-full items-center justify-center overflow-hidden text-center">
       {/* IMAGE */}
       {image && (
-        <Image src={image} alt="breadcrumb" fill className="object-cover" />
+        <Image src={image} alt="breadcrumb" fill className="object-cover opacity-50 blur-[2px]" />
       )}
 
       {/* OVERLAY */}
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-gradient-to-br from-black/45 via-black/30 to-black/45" />
 
       {/* CONTENT */}
       <div className="relative z-10 text-white">
