@@ -12,6 +12,7 @@ import UserCardCreate from "@/app/(secure)/users/_components/UserCardCreate";
 import { CogeMail } from "@/utils/mails/CogeMail";
 import { Loader } from "../Loader";
 import { ErrorDisplay } from "../ErrorDisplay";
+import { CogeDg } from "@/utils/services/coge/CogeDg";
 
 export default function CogeOnboarding({
   provinces,
@@ -26,7 +27,7 @@ export default function CogeOnboarding({
   const [etablissement, setEtablissement] = useState<any>({});
   const [user, setUser] = useState<any>({});
 
-  const model = useMemo(() => new Coge(), []);
+  const model = useMemo(() => new CogeDg(), []);
 
   const nextStep = useCallback(() => {
     setStep((prev) => Math.min(prev + 1, 3));
@@ -144,7 +145,7 @@ export default function CogeOnboarding({
             message={
               cogeData
                 ? "Inscription de l'établissement reussi ! Vous serez rediriger sur le portail de " +
-                  etablissement?.designation
+                etablissement?.designation
                 : "Traitement en cours..."
             }
           />
@@ -198,7 +199,7 @@ export default function CogeOnboarding({
 
               <ProvinceSelector
                 provinces={provinces}
-                selected={provinceId}
+                selected={provinceId as string}
                 onSelect={handleSelectProvince}
               />
             </motion.div>

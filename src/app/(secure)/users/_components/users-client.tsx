@@ -86,7 +86,7 @@ export default function UsersClientPage({ autorisations }: any) {
           total: 0,
         };
 
-        setCategories((prev) => [...prev, newCat]);
+        setCategories((prev: any) => [...prev, newCat]);
 
         setActiveCategorieId(newCat._id);
       } catch (err) {
@@ -101,7 +101,7 @@ export default function UsersClientPage({ autorisations }: any) {
       try {
         await model.deleteData(_id);
 
-        setCategories((prev) => prev.filter((c) => c._id !== _id));
+        setCategories((prev: any) => prev.filter((c: any) => c._id !== _id));
 
         // 🔥 important
         if (activeCategorieId === _id) {

@@ -6,8 +6,8 @@ type CogeListResponse = {
   message?: string;
 };
 
-export async function GET(_req: NextRequest, context: { params: { slug: string } }) {
-  const slug = context.params.slug;
+export async function GET(_req: NextRequest, context: { params: Promise<{ slug: string }> }) {
+  const { slug } = await context.params;
 
   if (!slug) {
     return NextResponse.json({ message: "Slug requis" }, { status: 400 });

@@ -206,8 +206,8 @@ function ParcourCard({
             </span>
             <span
               className={`inline-flex rounded-lg px-2.5 py-0.5 text-xs font-bold ${p.isActive
-                  ? "bg-success/10 text-success"
-                  : "bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-300"
+                ? "bg-success/10 text-success"
+                : "bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-300"
                 }`}
             >
               {p.isActive ? "Actif" : "Inactif"}
@@ -633,7 +633,7 @@ export default function ProgrammeDetailPage() {
             <ParcourCard
               key={p._id}
               p={p}
-              canDg={canDg}
+              canDg={canDg as boolean}
               onToggleActive={handleToggleActive}
               onDelete={handleDeleteParcours}
             />
